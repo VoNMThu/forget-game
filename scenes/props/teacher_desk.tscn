@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[sub_resource type="RectangleShape2D" id="TeacherDeskFootprint"]
+size = Vector2(144, 18)
+
+[node name="TeacherDesk" type="StaticBody2D"]
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Frame" type="Polygon2D" parent="Visual"]
+color = Color(0.062745, 0.094118, 0.180392, 1)
+polygon = PackedVector2Array(-80, -60, 80, -60, 80, 4, -80, 4)
+
+[node name="Surface" type="Polygon2D" parent="Visual"]
+color = Color(0.619608, 0.725490, 0.807843, 1)
+polygon = PackedVector2Array(-76, -56, 76, -56, 76, -16, -76, -16)
+
+[node name="Front" type="Polygon2D" parent="Visual"]
+color = Color(0.141176, 0.231373, 0.376471, 1)
+polygon = PackedVector2Array(-76, -16, 76, -16, 76, 0, -76, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -8)
+shape = SubResource("TeacherDeskFootprint")

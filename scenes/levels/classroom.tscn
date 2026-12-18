@@ -1,0 +1,315 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/props/student_desk.tscn" id="1_student"]
+
+[ext_resource type="PackedScene" path="res://scenes/props/teacher_desk.tscn" id="2_teacher"]
+
+[ext_resource type="PackedScene" path="res://scenes/props/bookshelf.tscn" id="3_shelf"]
+
+[ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="4_player"]
+
+[ext_resource type="PackedScene" path="res://scenes/camera/camera_controller.tscn" id="5_camera"]
+
+[sub_resource type="RectangleShape2D" id="WallTopShape"]
+size = Vector2(1280, 64)
+
+[sub_resource type="RectangleShape2D" id="WallHorizontal"]
+size = Vector2(1280, 32)
+
+[sub_resource type="RectangleShape2D" id="WallLeft"]
+size = Vector2(32, 656)
+
+[sub_resource type="RectangleShape2D" id="WallRightUpper"]
+size = Vector2(32, 80)
+
+[sub_resource type="RectangleShape2D" id="WallRightLower"]
+size = Vector2(32, 480)
+
+[sub_resource type="RectangleShape2D" id="DoorFootprint"]
+size = Vector2(32, 96)
+
+[node name="Classroom" type="Node2D"]
+
+[node name="Environment" type="Node2D" parent="."]
+
+[node name="Floor" type="Polygon2D" parent="Environment"]
+color = Color(0.278431, 0.403922, 0.552941, 1)
+polygon = PackedVector2Array(0, 0, 1280, 0, 1280, 720, 0, 720)
+
+[node name="Walls" type="Node2D" parent="Environment"]
+
+[node name="WallTop" type="StaticBody2D" parent="Environment/Walls"]
+position = Vector2(640, 32)
+
+[node name="Visual" type="Polygon2D" parent="Environment/Walls/WallTop"]
+color = Color(0.062745, 0.094118, 0.180392, 1)
+polygon = PackedVector2Array(-640, -32, 640, -32, 640, 32, -640, 32)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Walls/WallTop"]
+shape = SubResource("WallTopShape")
+
+[node name="WallBottom" type="StaticBody2D" parent="Environment/Walls"]
+position = Vector2(640, 704)
+
+[node name="Visual" type="Polygon2D" parent="Environment/Walls/WallBottom"]
+color = Color(0.062745, 0.094118, 0.180392, 1)
+polygon = PackedVector2Array(-640, -16, 640, -16, 640, 16, -640, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Walls/WallBottom"]
+shape = SubResource("WallHorizontal")
+
+[node name="WallLeft" type="StaticBody2D" parent="Environment/Walls"]
+position = Vector2(16, 360)
+
+[node name="Visual" type="Polygon2D" parent="Environment/Walls/WallLeft"]
+color = Color(0.062745, 0.094118, 0.180392, 1)
+polygon = PackedVector2Array(-16, -328, 16, -328, 16, 328, -16, 328)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Walls/WallLeft"]
+shape = SubResource("WallLeft")
+
+[node name="WallRightUpper" type="StaticBody2D" parent="Environment/Walls"]
+position = Vector2(1264, 72)
+
+[node name="Visual" type="Polygon2D" parent="Environment/Walls/WallRightUpper"]
+color = Color(0.062745, 0.094118, 0.180392, 1)
+polygon = PackedVector2Array(-16, -40, 16, -40, 16, 40, -16, 40)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Walls/WallRightUpper"]
+shape = SubResource("WallRightUpper")
+
+[node name="WallRightLower" type="StaticBody2D" parent="Environment/Walls"]
+position = Vector2(1264, 448)
+
+[node name="Visual" type="Polygon2D" parent="Environment/Walls/WallRightLower"]
+color = Color(0.062745, 0.094118, 0.180392, 1)
+polygon = PackedVector2Array(-16, -240, 16, -240, 16, 240, -16, 240)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Walls/WallRightLower"]
+shape = SubResource("WallRightLower")
+
+[node name="Blackboard" type="Node2D" parent="Environment"]
+
+[node name="Frame" type="Polygon2D" parent="Environment/Blackboard"]
+color = Color(0.062745, 0.094118, 0.180392, 1)
+polygon = PackedVector2Array(460, 5, 820, 5, 820, 58, 460, 58)
+
+[node name="Board" type="Polygon2D" parent="Environment/Blackboard"]
+color = Color(0.141176, 0.231373, 0.376471, 1)
+polygon = PackedVector2Array(467, 10, 813, 10, 813, 49, 467, 49)
+
+[node name="ChalkLedge" type="Polygon2D" parent="Environment/Blackboard"]
+color = Color(0.619608, 0.725490, 0.807843, 1)
+polygon = PackedVector2Array(467, 49, 813, 49, 813, 54, 467, 54)
+
+[node name="Clock" type="Node2D" parent="Environment"]
+
+[node name="Frame" type="Polygon2D" parent="Environment/Clock"]
+color = Color(0.062745, 0.094118, 0.180392, 1)
+polygon = PackedVector2Array(870, 4, 902, 4, 902, 36, 870, 36)
+
+[node name="Face" type="Polygon2D" parent="Environment/Clock"]
+color = Color(0.619608, 0.725490, 0.807843, 1)
+polygon = PackedVector2Array(873, 7, 899, 7, 899, 33, 873, 33)
+
+[node name="MinuteHand" type="Polygon2D" parent="Environment/Clock"]
+color = Color(0.062745, 0.094118, 0.180392, 1)
+polygon = PackedVector2Array(885, 10, 887, 10, 887, 20, 885, 20)
+
+[node name="HourHand" type="Polygon2D" parent="Environment/Clock"]
+color = Color(0.062745, 0.094118, 0.180392, 1)
+polygon = PackedVector2Array(886, 19, 893, 19, 893, 21, 886, 21)
+
+[node name="Poster" type="Node2D" parent="Environment"]
+
+[node name="Frame" type="Polygon2D" parent="Environment/Poster"]
+color = Color(0.062745, 0.094118, 0.180392, 1)
+polygon = PackedVector2Array(350, 4, 401, 4, 401, 58, 350, 58)
+
+[node name="Sheet" type="Polygon2D" parent="Environment/Poster"]
+color = Color(0.619608, 0.725490, 0.807843, 1)
+polygon = PackedVector2Array(354, 8, 397, 8, 397, 54, 354, 54)
+
+[node name="Ink" type="Polygon2D" parent="Environment/Poster"]
+color = Color(0.141176, 0.231373, 0.376471, 1)
+polygon = PackedVector2Array(360, 15, 391, 15, 391, 23, 360, 23)
+
+[node name="Accent" type="Polygon2D" parent="Environment/Poster"]
+color = Color(0.807843, 0.396078, 0.541176, 1)
+polygon = PackedVector2Array(360, 29, 381, 29, 381, 32, 360, 32)
+
+[node name="Windows" type="Node2D" parent="Environment"]
+
+[node name="WindowLeftUpper" type="Node2D" parent="Environment/Windows"]
+
+[node name="Frame" type="Polygon2D" parent="Environment/Windows/WindowLeftUpper"]
+color = Color(0.141176, 0.231373, 0.376471, 1)
+polygon = PackedVector2Array(4, 247, 28, 247, 28, 355, 4, 355)
+
+[node name="Pane" type="Polygon2D" parent="Environment/Windows/WindowLeftUpper"]
+color = Color(0.619608, 0.725490, 0.807843, 1)
+polygon = PackedVector2Array(8, 251, 24, 251, 24, 351, 8, 351)
+
+[node name="Mullion" type="Polygon2D" parent="Environment/Windows/WindowLeftUpper"]
+color = Color(0.141176, 0.231373, 0.376471, 1)
+polygon = PackedVector2Array(8, 299, 24, 299, 24, 303, 8, 303)
+
+[node name="WindowLeftLower" type="Node2D" parent="Environment/Windows"]
+
+[node name="Frame" type="Polygon2D" parent="Environment/Windows/WindowLeftLower"]
+color = Color(0.141176, 0.231373, 0.376471, 1)
+polygon = PackedVector2Array(4, 427, 28, 427, 28, 535, 4, 535)
+
+[node name="Pane" type="Polygon2D" parent="Environment/Windows/WindowLeftLower"]
+color = Color(0.619608, 0.725490, 0.807843, 1)
+polygon = PackedVector2Array(8, 431, 24, 431, 24, 531, 8, 531)
+
+[node name="Mullion" type="Polygon2D" parent="Environment/Windows/WindowLeftLower"]
+color = Color(0.141176, 0.231373, 0.376471, 1)
+polygon = PackedVector2Array(8, 479, 24, 479, 24, 483, 8, 483)
+
+[node name="WindowRightUpper" type="Node2D" parent="Environment/Windows"]
+
+[node name="Frame" type="Polygon2D" parent="Environment/Windows/WindowRightUpper"]
+color = Color(0.141176, 0.231373, 0.376471, 1)
+polygon = PackedVector2Array(1252, 247, 1276, 247, 1276, 355, 1252, 355)
+
+[node name="Pane" type="Polygon2D" parent="Environment/Windows/WindowRightUpper"]
+color = Color(0.619608, 0.725490, 0.807843, 1)
+polygon = PackedVector2Array(1256, 251, 1272, 251, 1272, 351, 1256, 351)
+
+[node name="Mullion" type="Polygon2D" parent="Environment/Windows/WindowRightUpper"]
+color = Color(0.141176, 0.231373, 0.376471, 1)
+polygon = PackedVector2Array(1256, 299, 1272, 299, 1272, 303, 1256, 303)
+
+[node name="WindowRightLower" type="Node2D" parent="Environment/Windows"]
+
+[node name="Frame" type="Polygon2D" parent="Environment/Windows/WindowRightLower"]
+color = Color(0.141176, 0.231373, 0.376471, 1)
+polygon = PackedVector2Array(1252, 427, 1276, 427, 1276, 535, 1252, 535)
+
+[node name="Pane" type="Polygon2D" parent="Environment/Windows/WindowRightLower"]
+color = Color(0.619608, 0.725490, 0.807843, 1)
+polygon = PackedVector2Array(1256, 431, 1272, 431, 1272, 531, 1256, 531)
+
+[node name="Mullion" type="Polygon2D" parent="Environment/Windows/WindowRightLower"]
+color = Color(0.141176, 0.231373, 0.376471, 1)
+polygon = PackedVector2Array(1256, 479, 1272, 479, 1272, 483, 1256, 483)
+
+[node name="WorldObjects" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="TeacherDesk" parent="WorldObjects" instance=ExtResource("2_teacher")]
+position = Vector2(640, 158)
+
+[node name="Bookshelf" parent="WorldObjects" instance=ExtResource("3_shelf")]
+position = Vector2(152, 145)
+
+[node name="StudentDesk01" parent="WorldObjects" instance=ExtResource("1_student")]
+position = Vector2(256, 264)
+
+[node name="StudentDesk02" parent="WorldObjects" instance=ExtResource("1_student")]
+position = Vector2(512, 264)
+
+[node name="StudentDesk03" parent="WorldObjects" instance=ExtResource("1_student")]
+position = Vector2(768, 264)
+
+[node name="StudentDesk04" parent="WorldObjects" instance=ExtResource("1_student")]
+position = Vector2(1024, 264)
+
+[node name="StudentDesk05" parent="WorldObjects" instance=ExtResource("1_student")]
+position = Vector2(256, 376)
+
+[node name="StudentDesk06" parent="WorldObjects" instance=ExtResource("1_student")]
+position = Vector2(512, 376)
+
+[node name="StudentDesk07" parent="WorldObjects" instance=ExtResource("1_student")]
+position = Vector2(768, 376)
+
+[node name="StudentDesk08" parent="WorldObjects" instance=ExtResource("1_student")]
+position = Vector2(1024, 376)
+
+[node name="StudentDesk09" parent="WorldObjects" instance=ExtResource("1_student")]
+position = Vector2(256, 488)
+
+[node name="StudentDesk10" parent="WorldObjects" instance=ExtResource("1_student")]
+position = Vector2(512, 488)
+
+[node name="StudentDesk11" parent="WorldObjects" instance=ExtResource("1_student")]
+position = Vector2(768, 488)
+
+[node name="StudentDesk12" parent="WorldObjects" instance=ExtResource("1_student")]
+position = Vector2(1024, 488)
+
+[node name="StudentDesk13" parent="WorldObjects" instance=ExtResource("1_student")]
+position = Vector2(256, 600)
+
+[node name="StudentDesk14" parent="WorldObjects" instance=ExtResource("1_student")]
+position = Vector2(512, 600)
+
+[node name="StudentDesk15" parent="WorldObjects" instance=ExtResource("1_student")]
+position = Vector2(768, 600)
+
+[node name="StudentDesk16" parent="WorldObjects" instance=ExtResource("1_student")]
+position = Vector2(1024, 600)
+
+[node name="MainDoor" type="StaticBody2D" parent="WorldObjects"]
+position = Vector2(1264, 208)
+
+[node name="Visual" type="Node2D" parent="WorldObjects/MainDoor"]
+
+[node name="Frame" type="Polygon2D" parent="WorldObjects/MainDoor/Visual"]
+color = Color(0.062745, 0.094118, 0.180392, 1)
+polygon = PackedVector2Array(-16, -96, 16, -96, 16, 0, -16, 0)
+
+[node name="Panel" type="Polygon2D" parent="WorldObjects/MainDoor/Visual"]
+color = Color(0.141176, 0.231373, 0.376471, 1)
+polygon = PackedVector2Array(-13, -92, 13, -92, 13, -4, -13, -4)
+
+[node name="Edge" type="Polygon2D" parent="WorldObjects/MainDoor/Visual"]
+color = Color(0.619608, 0.725490, 0.807843, 1)
+polygon = PackedVector2Array(-13, -92, -10, -92, -10, -4, -13, -4)
+
+[node name="Handle" type="Polygon2D" parent="WorldObjects/MainDoor/Visual"]
+color = Color(0.807843, 0.396078, 0.541176, 1)
+polygon = PackedVector2Array(-9, -23, -3, -23, -3, -18, -9, -18)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WorldObjects/MainDoor"]
+position = Vector2(0, -48)
+shape = SubResource("DoorFootprint")
+
+[node name="Player" parent="WorldObjects" instance=ExtResource("4_player")]
+position = Vector2(184, 637)
+
+[node name="Markers" type="Node2D" parent="."]
+
+[node name="PlayerSpawn" type="Marker2D" parent="Markers"]
+position = Vector2(184, 637)
+
+[node name="ASeatPoint" type="Marker2D" parent="Markers"]
+position = Vector2(256, 637)
+
+[node name="AStandPoint" type="Marker2D" parent="Markers"]
+position = Vector2(184, 637)
+
+[node name="BSeatPoint" type="Marker2D" parent="Markers"]
+position = Vector2(1024, 525)
+
+[node name="BStandPoint" type="Marker2D" parent="Markers"]
+position = Vector2(952, 525)
+
+[node name="DeskAInteractionPoint" type="Marker2D" parent="Markers"]
+position = Vector2(188, 595)
+
+[node name="PaperInteractionPoint" type="Marker2D" parent="Markers"]
+position = Vector2(640, 510)
+
+[node name="DoorInteractionPoint" type="Marker2D" parent="Markers"]
+position = Vector2(1208, 160)
+
+[node name="NPCBApproachPoint" type="Marker2D" parent="Markers"]
+position = Vector2(344, 620)
+
+[node name="CameraController" parent="." instance=ExtResource("5_camera")]
+position = Vector2(640, 360)
+room_bounds = Rect2(0, 0, 1280, 720)

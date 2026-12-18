@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[sub_resource type="RectangleShape2D" id="DeskFootprint"]
+size = Vector2(80, 16)
+
+[sub_resource type="RectangleShape2D" id="ChairFootprint"]
+size = Vector2(24, 18)
+
+[node name="StudentDesk" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Desk" type="StaticBody2D" parent="."]
+position = Vector2(0, -6)
+
+[node name="Visual" type="Node2D" parent="Desk"]
+
+[node name="Frame" type="Polygon2D" parent="Desk/Visual"]
+color = Color(0.062745, 0.094118, 0.180392, 1)
+polygon = PackedVector2Array(-48, -44, 48, -44, 48, 4, -48, 4)
+
+[node name="Surface" type="Polygon2D" parent="Desk/Visual"]
+color = Color(0.619608, 0.725490, 0.807843, 1)
+polygon = PackedVector2Array(-45, -41, 45, -41, 45, -12, -45, -12)
+
+[node name="Front" type="Polygon2D" parent="Desk/Visual"]
+color = Color(0.141176, 0.231373, 0.376471, 1)
+polygon = PackedVector2Array(-45, -12, 45, -12, 45, 1, -45, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Desk"]
+position = Vector2(0, -5)
+shape = SubResource("DeskFootprint")
+
+[node name="Chair" type="StaticBody2D" parent="."]
+position = Vector2(0, 37)
+
+[node name="Visual" type="Node2D" parent="Chair"]
+
+[node name="Frame" type="Polygon2D" parent="Chair/Visual"]
+color = Color(0.062745, 0.094118, 0.180392, 1)
+polygon = PackedVector2Array(-16, -27, 16, -27, 16, 5, -16, 5)
+
+[node name="Seat" type="Polygon2D" parent="Chair/Visual"]
+color = Color(0.141176, 0.231373, 0.376471, 1)
+polygon = PackedVector2Array(-13, -24, 13, -24, 13, 1, -13, 1)
+
+[node name="Backrest" type="Polygon2D" parent="Chair/Visual"]
+color = Color(0.619608, 0.725490, 0.807843, 1)
+polygon = PackedVector2Array(-13, -8, 13, -8, 13, 1, -13, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Chair"]
+position = Vector2(0, -6)
+shape = SubResource("ChairFootprint")
+
+[node name="SeatPoint" type="Marker2D" parent="."]
+position = Vector2(0, 37)
+
+[node name="StandPoint" type="Marker2D" parent="."]
+position = Vector2(-72, 37)

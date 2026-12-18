@@ -72,10 +72,9 @@ polygon = PackedVector2Array(-112, -64, 112, -64, 112, 64, -112, 64)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Obstacles/TestObstacle" unique_id=1388278707]
 shape = SubResource("ObstacleShape")
 
-[node name="CameraController" parent="." unique_id=260498523 node_paths=PackedStringArray("initial_follow_target") instance=ExtResource("2_camera")]
+[node name="CameraController" parent="." unique_id=260498523 instance=ExtResource("2_camera")]
 position = Vector2(960, 540)
-initial_mode = 1
-initial_follow_target = NodePath("../PlayerSpawn/Player")
+zoom = Vector2(0.667, 0.667)
 room_bounds = Rect2(0, 0, 1920, 1080)
 
 [node name="PlayerSpawn" type="Marker2D" parent="." unique_id=1648854106]
