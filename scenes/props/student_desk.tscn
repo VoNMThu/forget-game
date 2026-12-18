@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/components/interactable.tscn" id="1_interactable"]
+
 [sub_resource type="RectangleShape2D" id="DeskFootprint"]
 size = Vector2(80, 16)
 
@@ -56,3 +58,9 @@ position = Vector2(0, 37)
 
 [node name="StandPoint" type="Marker2D" parent="."]
 position = Vector2(-72, 37)
+
+[node name="Interactable" parent="." node_paths=PackedStringArray("obstruction_body") instance=ExtResource("1_interactable")]
+position = Vector2(0, 9.5)
+prompt_offset = Vector2(0, -63.5)
+approach_offsets = PackedVector2Array(-52, -35.5, 52, -35.5)
+obstruction_body = NodePath("../Desk")

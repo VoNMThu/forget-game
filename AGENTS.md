@@ -229,9 +229,19 @@ Provide a completion report containing:
 
 Stop after completing the requested task.
 
+### Feature Branch Workflow
+
+- Use a dedicated feature branch for every implementation task. Inspect the current branch, working tree, and recent commits before starting.
+- Start from the approved integration branch after verifying that the preceding work is integrated and the working tree is clean. If either check fails or the integration branch is unclear, report the blocker.
+- Name branches `feature/task-NNNN-short-description`. Keep unrelated features on separate branches.
+- Implement and verify the task on its feature branch. Present a completion report and manual acceptance checklist.
+- Wait for explicit project owner approval before committing, merging, or pushing. Merge accepted feature branches into the integration branch.
+- Start the next approved task from the updated integration branch on a new feature branch.
+- Preserve user changes. Do not force push or automatically resolve significant merge conflicts.
+
 ## 11. Git and Repository Safety
 
-- Do not commit or push without explicit permission.
+- Follow the Feature Branch Workflow for approval before committing, merging, or pushing.
 - Do not force push.
 - Do not reset, discard, or overwrite user changes.
 - Do not rewrite Git history.

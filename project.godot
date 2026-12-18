@@ -44,9 +44,18 @@ move_right={
 "events": [Object(InputEventKey,"physical_keycode":68), Object(InputEventKey,"keycode":4194321)]
 }
 
+interact={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":69)]
+}
+
 [input_devices]
 
 joypads/ignore_joypad_on_unfocused_application=true
+
+[layer_names]
+
+2d_physics/layer_2="Interactable"
 
 [physics]
 
