@@ -153,6 +153,8 @@ For AI-generated assets, record the source tool and relevant usage information w
 
 Do not overwrite original assets without approval.
 
+Follow the color palette defined in `docs/art/color_palette.md` when creating or modifying visual assets.
+
 ## 10. Task Execution Workflow
 
 For each task:

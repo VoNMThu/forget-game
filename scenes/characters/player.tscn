@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/characters/player.gd" id="1_player"]
+
+[sub_resource type="CircleShape2D" id="PlayerFeetShape"]
+radius = 10.0
+
+[node name="Player" type="CharacterBody2D"]
+motion_mode = 1
+script = ExtResource("1_player")
+
+[node name="VisualRoot" type="Node2D" parent="."]
+
+[node name="BodyPlaceholder" type="Polygon2D" parent="VisualRoot"]
+color = Color(0.62, 0.73, 0.81, 1)
+polygon = PackedVector2Array(-12, -48, 12, -48, 16, -40, 16, -8, 10, 0, -10, 0, -16, -8, -16, -40)
+
+[node name="FacingIndicator" type="Polygon2D" parent="VisualRoot"]
+position = Vector2(0, -24)
+color = Color(0.06, 0.09, 0.18, 1)
+polygon = PackedVector2Array(-8, -6, 8, -6, 0, 10)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("PlayerFeetShape")
