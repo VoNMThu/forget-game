@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[sub_resource type="RectangleShape2D" id="HorizontalWallShape"]
+size = Vector2(1920, 32)
+
+[sub_resource type="RectangleShape2D" id="VerticalWallShape"]
+size = Vector2(32, 1016)
+
+[sub_resource type="RectangleShape2D" id="ObstacleShape"]
+size = Vector2(224, 128)
+
+[node name="PrototypeRoom" type="Node2D"]
+
+[node name="Floor" type="Polygon2D" parent="."]
+color = Color(0.14, 0.18, 0.22, 1)
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1080, 0, 1080)
+
+[node name="Walls" type="Node2D" parent="."]
+
+[node name="WallTop" type="StaticBody2D" parent="Walls"]
+position = Vector2(960, 16)
+
+[node name="Visual" type="Polygon2D" parent="Walls/WallTop"]
+color = Color(0.36, 0.43, 0.50, 1)
+polygon = PackedVector2Array(-960, -16, 960, -16, 960, 16, -960, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/WallTop"]
+shape = SubResource("HorizontalWallShape")
+
+[node name="WallBottom" type="StaticBody2D" parent="Walls"]
+position = Vector2(960, 1064)
+
+[node name="Visual" type="Polygon2D" parent="Walls/WallBottom"]
+color = Color(0.36, 0.43, 0.50, 1)
+polygon = PackedVector2Array(-960, -16, 960, -16, 960, 16, -960, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/WallBottom"]
+shape = SubResource("HorizontalWallShape")
+
+[node name="WallLeft" type="StaticBody2D" parent="Walls"]
+position = Vector2(16, 540)
+
+[node name="Visual" type="Polygon2D" parent="Walls/WallLeft"]
+color = Color(0.36, 0.43, 0.50, 1)
+polygon = PackedVector2Array(-16, -508, 16, -508, 16, 508, -16, 508)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/WallLeft"]
+shape = SubResource("VerticalWallShape")
+
+[node name="WallRight" type="StaticBody2D" parent="Walls"]
+position = Vector2(1904, 540)
+
+[node name="Visual" type="Polygon2D" parent="Walls/WallRight"]
+color = Color(0.36, 0.43, 0.50, 1)
+polygon = PackedVector2Array(-16, -508, 16, -508, 16, 508, -16, 508)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/WallRight"]
+shape = SubResource("VerticalWallShape")
+
+[node name="Obstacles" type="Node2D" parent="."]
+
+[node name="TestObstacle" type="StaticBody2D" parent="Obstacles"]
+position = Vector2(880, 460)
+
+[node name="Visual" type="Polygon2D" parent="Obstacles/TestObstacle"]
+color = Color(0.70, 0.44, 0.24, 1)
+polygon = PackedVector2Array(-112, -64, 112, -64, 112, 64, -112, 64)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Obstacles/TestObstacle"]
+shape = SubResource("ObstacleShape")
+
+[node name="PlayerSpawn" type="Marker2D" parent="."]
+position = Vector2(640, 360)
+
+[node name="Interactables" type="Node2D" parent="."]
+
+[node name="EventTriggers" type="Node2D" parent="."]
