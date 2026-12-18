@@ -123,6 +123,17 @@ Do not implement save/load, inventory, dialogue frameworks, story rewind, ending
 
 Story Rewind is currently under redesign and must not be implemented based on previous assumptions.
 
+### Camera Design Rules
+
+- Forget uses a hybrid camera architecture with FIXED as the default mode.
+- Use FOLLOW only when explicitly approved by the game designer.
+- Camera direction is a scene-specific Game Design decision. Before implementing each narrative scene, ask the game designer to confirm camera mode, framing, zoom, focus position, and required transitions.
+- Do not automatically follow Player or NPC characters.
+- Do not introduce unapproved camera movements, cinematic zoom, or camera shake.
+- Reuse the existing CameraController and keep camera logic independent of Player movement and narrative systems.
+- See [Camera System](docs/technical/camera_system.md) for implementation and configuration guidance.
+
+
 ## 8. Narrative and Game Design Rules
 
 - Preserve approved dialogue and narrative content.

@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/camera_test.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://scenes/levels/prototype_room.tscn" id="2_room"]
+
+[node name="CameraTest" type="Node2D"]
+script = ExtResource("1_test")
+
+[node name="TestRoom" parent="." instance=ExtResource("2_room")]
+
+[node name="TestUi" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="TestUi"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -244.0
+offset_top = 16.0
+offset_right = -16.0
+grow_horizontal = 0
+
+[node name="Margin" type="MarginContainer" parent="TestUi/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="Controls" type="VBoxContainer" parent="TestUi/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ModeLabel" type="Label" parent="TestUi/Panel/Margin/Controls"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Mode: FIXED"
+
+[node name="TargetLabel" type="Label" parent="TestUi/Panel/Margin/Controls"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Target: None"
+
+[node name="ZoomLabel" type="Label" parent="TestUi/Panel/Margin/Controls"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Zoom: 0.667 x 0.667"
+
+[node name="FixedCamera" type="Button" parent="TestUi/Panel/Margin/Controls"]
+layout_mode = 2
+text = "Fixed Camera"
+
+[node name="FollowPlayer" type="Button" parent="TestUi/Panel/Margin/Controls"]
+layout_mode = 2
+text = "Follow Player"
+
+[connection signal="pressed" from="TestUi/Panel/Margin/Controls/FixedCamera" to="." method="_on_fixed_camera_pressed"]
+[connection signal="pressed" from="TestUi/Panel/Margin/Controls/FollowPlayer" to="." method="_on_follow_player_pressed"]
