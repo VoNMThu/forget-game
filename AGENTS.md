@@ -1,6 +1,259 @@
 # Forget project guidance
+Version: 1.0
 
-- Forget is a solo indie 2D top-down psychological horror game for Windows PC.
-- Use Godot 4, GDScript, and the Compatibility renderer.
-- Place new assets, scenes, scripts, data, documentation, and tests in their corresponding directories.
-- The project entry point is `main.tscn` in the repository root.
+## 1. Project Overview
+
+- Project name: Forget
+- Genre: 2D top-down psychological horror, narrative-driven, puzzle.
+- Engine: Godot 4.
+- Language: GDScript.
+- Renderer: Compatibility.
+- Target platform: Windows PC.
+- Development model: Solo indie development.
+- Team: One developer and game designer, no dedicated artist.
+- Art production: A combination of existing assets, AI-assisted assets, and manually created assets.
+- Current milestone: Complete one playable scene.
+
+Prioritize a working, maintainable game over unnecessary technical complexity.
+
+## 2. Roles and Responsibilities
+
+The project owner is both the Game Designer and Developer.
+
+The project owner has final authority over:
+
+- Game design.
+- Narrative and dialogue.
+- Gameplay mechanics.
+- Technical architecture.
+- Art direction.
+- Production scope.
+- Acceptance of completed tasks.
+
+Codex acts as an implementation assistant.
+
+Do not independently make major design decisions or expand the project scope.
+
+## 3. Source of Truth
+
+Read the relevant project documentation before implementing a task.
+
+Documentation locations:
+
+- `docs/design/`: Game design and approved design decisions.
+- `docs/technical/`: Technical specifications and architecture.
+- `docs/story/`: Scene scripts and narrative content.
+- `docs/art/`: Art direction and asset requirements.
+- `README.md`: Project overview.
+- `AGENTS.md`: Repository working rules.
+
+Only approved requirements should be implemented.
+
+If documents conflict, are missing, or contain unresolved requirements, report the issue and request clarification before implementing the affected behavior.
+
+Do not invent missing story content, gameplay rules, balancing values, or narrative outcomes.
+
+## 4. Development Philosophy
+
+- Develop incrementally, one playable scene at a time.
+- Implement systems only when required by an approved task.
+- Prefer simple solutions over premature abstractions.
+- Reuse existing components when appropriate.
+- Avoid speculative features and unnecessary dependencies.
+- Keep the game runnable after each completed task.
+- Use placeholder assets during prototyping when appropriate.
+- Separate gameplay logic from presentation and narrative content where practical.
+
+Do not build a complete framework before validating the first playable scene.
+
+## 5. Repository Structure
+
+- `assets/`: Art, audio, fonts, and other resources.
+- `scenes/`: Godot scenes and scene-specific scripts.
+- `scripts/core/`: Shared foundational logic.
+- `scripts/systems/`: Reusable gameplay systems.
+- `scripts/components/`: Reusable components.
+- `data/`: Dialogue, event, item, and other gameplay data.
+- `docs/`: Design, technical, art, and narrative documentation.
+- `tests/`: Test scenes and test scripts.
+
+Preserve the existing directory structure unless a change is approved.
+
+Keep `project.godot` at the repository root.
+
+Do not move or rename existing resources without checking their references.
+
+Preserve Godot resource UID and import metadata files where applicable.
+
+## 6. GDScript Coding Conventions
+
+- Use Godot 4 APIs and GDScript syntax.
+- Do not use deprecated Godot 3 APIs.
+- Use snake_case for file names, variables, functions, and signals.
+- Use PascalCase for class names and node names.
+- Use UPPER_SNAKE_CASE for constants.
+- Use static typing where practical.
+- Use tabs for GDScript indentation.
+- Use descriptive names.
+- Keep functions focused on a clear responsibility.
+- Add comments for non-obvious logic.
+- Avoid unexplained magic numbers.
+- Remove unnecessary debug output before completing a task.
+- Prefer built-in Godot functionality before introducing custom frameworks.
+
+Use `@export`, `@onready`, signals, and typed variables appropriately.
+
+Do not introduce an Autoload singleton without approval.
+
+## 7. Gameplay Architecture
+
+Prefer composition and reusable scenes over deep inheritance hierarchies.
+
+Use signals where appropriate to reduce unnecessary coupling.
+
+Keep scene-specific behavior separate from reusable systems.
+
+Use Godot Resources or external data files for configurable content when justified by the task.
+
+Do not hardcode narrative content into reusable gameplay systems.
+
+Avoid unnecessary global state.
+
+Do not implement save/load, inventory, dialogue frameworks, story rewind, ending systems, or other major systems until explicitly requested.
+
+Story Rewind is currently under redesign and must not be implemented based on previous assumptions.
+
+## 8. Narrative and Game Design Rules
+
+- Preserve approved dialogue and narrative content.
+- Do not rewrite character personalities or motivations without approval.
+- Do not invent additional story branches.
+- Do not change puzzle solutions or event conditions without approval.
+- Do not introduce new gameplay mechanics without approval.
+- Distinguish approved requirements from suggestions and assumptions.
+- Report missing edge cases or contradictory requirements.
+
+When a design decision is required, present the available options and wait for the project owner's decision.
+
+## 9. Art and Asset Rules
+
+Use existing project assets when possible.
+
+Temporary placeholders are acceptable for technical prototypes.
+
+Do not treat placeholder assets as final production assets.
+
+Do not independently decide the final art style, sprite dimensions, tile size, or color palette.
+
+Do not download or import third-party assets without approval.
+
+Record asset sources and license information when introducing approved external assets.
+
+For AI-generated assets, record the source tool and relevant usage information when available.
+
+Do not overwrite original assets without approval.
+
+## 10. Task Execution Workflow
+
+For each task:
+
+### Step 1: Inspect
+
+Read the task requirements, relevant documentation, and existing implementation.
+
+Check the current Git working tree.
+
+Identify relevant files, dependencies, and potential risks.
+
+### Step 2: Plan
+
+Provide a concise implementation plan.
+
+State:
+
+- What will be implemented.
+- Which files will be created or modified.
+- Any assumptions.
+- Potential risks.
+- Verification steps.
+
+Request approval if the task requires a major architectural change, unresolved design decision, or expansion beyond the requested scope.
+
+### Step 3: Implement
+
+Implement only the approved task.
+
+Preserve unrelated code and user changes.
+
+Do not perform unrelated refactoring.
+
+Do not begin the next task automatically.
+
+### Step 4: Verify
+
+Check GDScript syntax and Godot resource references.
+
+Run appropriate tests when the environment permits.
+
+Use the installed Godot executable for validation when available.
+
+Do not claim that a test passed unless it was actually performed.
+
+If visual or gameplay verification requires manual testing, provide clear instructions for the project owner.
+
+### Step 5: Report
+
+Provide a completion report containing:
+
+- Task ID and status.
+- Implementation summary.
+- Files created.
+- Files modified.
+- Verification performed and results.
+- Manual testing instructions.
+- Known issues and limitations.
+- Remaining assumptions or decisions.
+
+Stop after completing the requested task.
+
+## 11. Git and Repository Safety
+
+- Do not commit or push without explicit permission.
+- Do not force push.
+- Do not reset, discard, or overwrite user changes.
+- Do not rewrite Git history.
+- Do not delete existing files without approval.
+- Do not modify `.gitignore` without approval.
+- Do not track `.godot/`, `.history/`, secrets, or generated build outputs.
+- Do not expose credentials or API keys.
+- Do not install dependencies or plugins without approval.
+
+Inspect changes before recommending a commit.
+
+## 12. Definition of Done
+
+A task is complete when:
+
+- The requested scope has been implemented.
+- The acceptance criteria have been addressed.
+- Existing unrelated functionality has been preserved.
+- No known blocking errors remain.
+- Verification results are accurately reported.
+- Manual verification requirements are clearly documented.
+- The project owner can review and accept the changes.
+
+Do not mark a task as fully verified if required tests have not been performed.
+
+## 13. Communication
+
+Respond in Vietnamese.
+
+Keep technical terminology in English where appropriate.
+
+Be concise, specific, and transparent.
+
+Explain significant technical decisions and trade-offs.
+
+Do not hide errors, incomplete work, or unverified assumptions.
+
+When requirements are unclear, ask focused questions instead of inventing answers.
