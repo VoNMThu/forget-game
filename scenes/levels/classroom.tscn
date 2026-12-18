@@ -10,6 +10,10 @@
 
 [ext_resource type="PackedScene" path="res://scenes/camera/camera_controller.tscn" id="5_camera"]
 
+[ext_resource type="PackedScene" path="res://scenes/components/interactable.tscn" id="6_interactable"]
+
+[ext_resource type="Script" path="res://scenes/levels/classroom.gd" id="7_classroom"]
+
 [sub_resource type="RectangleShape2D" id="WallTopShape"]
 size = Vector2(1280, 64)
 
@@ -29,6 +33,8 @@ size = Vector2(32, 480)
 size = Vector2(32, 96)
 
 [node name="Classroom" type="Node2D"]
+script = ExtResource("7_classroom")
+debug_log_interactions = true
 
 [node name="Environment" type="Node2D" parent="."]
 
@@ -208,50 +214,101 @@ position = Vector2(152, 145)
 [node name="StudentDesk01" parent="WorldObjects" instance=ExtResource("1_student")]
 position = Vector2(256, 264)
 
+[node name="Interactable" parent="WorldObjects/StudentDesk01" index="4"]
+interaction_id = &"StudentDesk01"
+
 [node name="StudentDesk02" parent="WorldObjects" instance=ExtResource("1_student")]
 position = Vector2(512, 264)
+
+[node name="Interactable" parent="WorldObjects/StudentDesk02" index="4"]
+interaction_id = &"StudentDesk02"
 
 [node name="StudentDesk03" parent="WorldObjects" instance=ExtResource("1_student")]
 position = Vector2(768, 264)
 
+[node name="Interactable" parent="WorldObjects/StudentDesk03" index="4"]
+interaction_id = &"StudentDesk03"
+
 [node name="StudentDesk04" parent="WorldObjects" instance=ExtResource("1_student")]
 position = Vector2(1024, 264)
+
+[node name="Interactable" parent="WorldObjects/StudentDesk04" index="4"]
+interaction_id = &"StudentDesk04"
 
 [node name="StudentDesk05" parent="WorldObjects" instance=ExtResource("1_student")]
 position = Vector2(256, 376)
 
+[node name="Interactable" parent="WorldObjects/StudentDesk05" index="4"]
+interaction_id = &"StudentDesk05"
+
 [node name="StudentDesk06" parent="WorldObjects" instance=ExtResource("1_student")]
 position = Vector2(512, 376)
+
+[node name="Interactable" parent="WorldObjects/StudentDesk06" index="4"]
+interaction_id = &"StudentDesk06"
 
 [node name="StudentDesk07" parent="WorldObjects" instance=ExtResource("1_student")]
 position = Vector2(768, 376)
 
+[node name="Interactable" parent="WorldObjects/StudentDesk07" index="4"]
+interaction_id = &"StudentDesk07"
+
 [node name="StudentDesk08" parent="WorldObjects" instance=ExtResource("1_student")]
 position = Vector2(1024, 376)
+
+[node name="Interactable" parent="WorldObjects/StudentDesk08" index="4"]
+interaction_id = &"StudentDesk08"
 
 [node name="StudentDesk09" parent="WorldObjects" instance=ExtResource("1_student")]
 position = Vector2(256, 488)
 
+[node name="Interactable" parent="WorldObjects/StudentDesk09" index="4"]
+interaction_id = &"StudentDesk09"
+
 [node name="StudentDesk10" parent="WorldObjects" instance=ExtResource("1_student")]
 position = Vector2(512, 488)
+
+[node name="Interactable" parent="WorldObjects/StudentDesk10" index="4"]
+interaction_id = &"StudentDesk10"
 
 [node name="StudentDesk11" parent="WorldObjects" instance=ExtResource("1_student")]
 position = Vector2(768, 488)
 
+[node name="Interactable" parent="WorldObjects/StudentDesk11" index="4"]
+interaction_id = &"StudentDesk11"
+
 [node name="StudentDesk12" parent="WorldObjects" instance=ExtResource("1_student")]
 position = Vector2(1024, 488)
+
+[node name="Interactable" parent="WorldObjects/StudentDesk12" index="4"]
+interaction_id = &"StudentDesk12"
 
 [node name="StudentDesk13" parent="WorldObjects" instance=ExtResource("1_student")]
 position = Vector2(256, 600)
 
+[node name="Interactable" parent="WorldObjects/StudentDesk13" index="4"]
+interaction_id = &"StudentDesk13"
+position = Vector2(-68, -5)
+prompt_offset = Vector2(68, -49)
+approach_offsets = PackedVector2Array(16, -21, 120, -21)
+
 [node name="StudentDesk14" parent="WorldObjects" instance=ExtResource("1_student")]
 position = Vector2(512, 600)
+
+[node name="Interactable" parent="WorldObjects/StudentDesk14" index="4"]
+interaction_id = &"StudentDesk14"
 
 [node name="StudentDesk15" parent="WorldObjects" instance=ExtResource("1_student")]
 position = Vector2(768, 600)
 
+[node name="Interactable" parent="WorldObjects/StudentDesk15" index="4"]
+interaction_id = &"StudentDesk15"
+
 [node name="StudentDesk16" parent="WorldObjects" instance=ExtResource("1_student")]
 position = Vector2(1024, 600)
+
+[node name="Interactable" parent="WorldObjects/StudentDesk16" index="4"]
+interaction_id = &"StudentDesk16"
 
 [node name="MainDoor" type="StaticBody2D" parent="WorldObjects"]
 position = Vector2(1264, 208)
@@ -277,6 +334,12 @@ polygon = PackedVector2Array(-9, -23, -3, -23, -3, -18, -9, -18)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="WorldObjects/MainDoor"]
 position = Vector2(0, -48)
 shape = SubResource("DoorFootprint")
+
+[node name="Interactable" parent="WorldObjects/MainDoor" node_paths=PackedStringArray("obstruction_body") instance=ExtResource("6_interactable")]
+position = Vector2(-56, -48)
+interaction_id = &"MainDoor"
+prompt_offset = Vector2(24, -52)
+obstruction_body = NodePath("..")
 
 [node name="Player" parent="WorldObjects" instance=ExtResource("4_player")]
 position = Vector2(184, 637)
@@ -313,3 +376,20 @@ position = Vector2(344, 620)
 [node name="CameraController" parent="." instance=ExtResource("5_camera")]
 position = Vector2(640, 360)
 room_bounds = Rect2(0, 0, 1280, 720)
+
+[editable path="WorldObjects/StudentDesk01"]
+[editable path="WorldObjects/StudentDesk02"]
+[editable path="WorldObjects/StudentDesk03"]
+[editable path="WorldObjects/StudentDesk04"]
+[editable path="WorldObjects/StudentDesk05"]
+[editable path="WorldObjects/StudentDesk06"]
+[editable path="WorldObjects/StudentDesk07"]
+[editable path="WorldObjects/StudentDesk08"]
+[editable path="WorldObjects/StudentDesk09"]
+[editable path="WorldObjects/StudentDesk10"]
+[editable path="WorldObjects/StudentDesk11"]
+[editable path="WorldObjects/StudentDesk12"]
+[editable path="WorldObjects/StudentDesk13"]
+[editable path="WorldObjects/StudentDesk14"]
+[editable path="WorldObjects/StudentDesk15"]
+[editable path="WorldObjects/StudentDesk16"]

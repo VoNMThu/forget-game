@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[sub_resource type="StyleBoxFlat" id="PromptPanel"]
+bg_color = Color(0.062745, 0.094118, 0.180392, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.278431, 0.403922, 0.552941, 1)
+
+[node name="InteractionPrompt" type="Node2D"]
+visible = false
+top_level = true
+z_index = 10
+z_as_relative = false
+
+[node name="Badge" type="PanelContainer" parent="."]
+offset_left = -34.0
+offset_top = -44.0
+offset_right = 34.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PromptPanel")
+
+[node name="Key" type="Label" parent="Badge"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.619608, 0.72549, 0.807843, 1)
+theme_override_font_sizes/font_size = 28
+text = "[E]"
+horizontal_alignment = 1
+vertical_alignment = 1
