@@ -19,3 +19,9 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Local editor history
+.history/
+
+# VS Code local settings
+.vscode/
