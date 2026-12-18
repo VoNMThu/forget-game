@@ -174,7 +174,7 @@ For each task:
 
 Read the task requirements, relevant documentation, and existing implementation.
 
-Check the current Git working tree.
+Assume the project owner has prepared the correct working branch. Inspect relevant files using available non-terminal tools.
 
 Identify relevant files, dependencies, and potential risks.
 
@@ -194,7 +194,7 @@ Request approval if the task requires a major architectural change, unresolved d
 
 ### Step 3: Implement
 
-Implement only the approved task.
+Focus exclusively on implementing the approved task.
 
 Preserve unrelated code and user changes.
 
@@ -204,13 +204,11 @@ Do not begin the next task automatically.
 
 ### Step 4: Verify
 
-Check GDScript syntax and Godot resource references.
+Review GDScript syntax and Godot resource references using available non-terminal tools.
 
-Run appropriate tests when the environment permits.
+When verification requires terminal commands, provide the exact commands and expected results for the project owner to check manually.
 
-Use the installed Godot executable for validation when available.
-
-Do not claim that a test passed unless it was actually performed.
+Never claim that an unperformed test passed.
 
 If visual or gameplay verification requires manual testing, provide clear instructions for the project owner.
 
@@ -222,27 +220,27 @@ Provide a completion report containing:
 - Implementation summary.
 - Files created.
 - Files modified.
+- Implementation results.
 - Verification performed and results.
 - Manual testing instructions.
 - Known issues and limitations.
+- Suggested commit messages when changes were made.
 - Remaining assumptions or decisions.
 
 Stop after completing the requested task.
 
-### Feature Branch Workflow
+## 11. Owner-Managed Terminal and Git Workflow
 
-- Use a dedicated feature branch for every implementation task. Inspect the current branch, working tree, and recent commits before starting.
-- Start from the approved integration branch after verifying that the preceding work is integrated and the working tree is clean. If either check fails or the integration branch is unclear, report the blocker.
-- Name branches `feature/task-NNNN-short-description`. Keep unrelated features on separate branches.
-- Implement and verify the task on its feature branch. Present a completion report and manual acceptance checklist.
-- Wait for explicit project owner approval before committing, merging, or pushing. Merge accepted feature branches into the integration branch.
-- Start the next approved task from the updated integration branch on a new feature branch.
-- Preserve user changes. Do not force push or automatically resolve significant merge conflicts.
+These mandatory rules override all previous Git and terminal workflow instructions.
 
-## 11. Git and Repository Safety
+- The project owner handles all terminal and Git operations manually.
+- Never execute terminal or shell commands, directly or through another tool.
+- Never execute Git commands, including read-only commands. Never create, switch, merge, or delete branches. Never stage, commit, pull, fetch, or push changes.
+- Assume the project owner has prepared the correct working branch. Focus exclusively on implementing the approved task.
+- If verification requires terminal commands, provide instructions for the project owner to run them manually. Report changed files, implementation results, known issues, and suggested commit messages. Never claim that unperformed tests passed.
 
-- Follow the Feature Branch Workflow for approval before committing, merging, or pushing.
-- Do not force push.
+### Repository Safety
+
 - Do not reset, discard, or overwrite user changes.
 - Do not rewrite Git history.
 - Do not delete existing files without approval.
@@ -251,7 +249,7 @@ Stop after completing the requested task.
 - Do not expose credentials or API keys.
 - Do not install dependencies or plugins without approval.
 
-Inspect changes before recommending a commit.
+Review the affected files using non-terminal tools before suggesting a commit message.
 
 ## 12. Definition of Done
 
