@@ -26,13 +26,35 @@ var _length := 0
 var _movement_before: bool
 var _interaction_before: bool
 var _closing := false
+var _director: Node
 
 
 func is_dialogue_active() -> bool:
 	return _state != State.IDLE
 
 
-func start_dialogue(data: DialogueData) -> bool:
+func reserve_for_cutscene(director: Node, inset: float) -> bool:
+	if not is_instance_valid(director) or _closing or is_dialogue_active() or is_instance_valid(_director):
+		return false
+	if not is_instance_valid(_ui) or not _ui.is_node_ready() or not _ui.is_inside_tree() or _ui.is_queued_for_deletion():
+		return false
+	_director = director
+	_ui.set_cinematic_inset(inset)
+	return true
+
+
+func release_cutscene(director: Node) -> void:
+	if director != _director or director == null:
+		return
+	_abort()
+	if is_instance_valid(_ui):
+		_ui.set_cinematic_inset(0.0)
+	_director = null
+
+
+func start_dialogue(data: DialogueData, director: Node = null) -> bool:
+	if director != _director:
+		return false
 	if _closing or is_dialogue_active() or data == null or not data.is_valid():
 		return false
 	for dependency in [self, player, detector, _ui]:
