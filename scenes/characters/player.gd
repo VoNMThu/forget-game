@@ -6,6 +6,8 @@ enum FacingDirection { DOWN, LEFT, UP, RIGHT }
 
 var facing_direction: FacingDirection = FacingDirection.DOWN
 var _movement_enabled: bool = true
+var _ignore_left := false
+var _ignore_right := false
 
 @onready var _facing_indicator: Polygon2D = $VisualRoot/FacingIndicator
 
@@ -19,6 +21,11 @@ func _physics_process(_delta: float) -> void:
 		return
 
 	var direction: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	# Input.get_vector still sees held keys after a modal consumes their events.
+	_ignore_left = _ignore_left and Input.is_action_pressed(&"move_left")
+	_ignore_right = _ignore_right and Input.is_action_pressed(&"move_right")
+	if (_ignore_left and direction.x < 0.0) or (_ignore_right and direction.x > 0.0):
+		direction.x = 0.0
 	if direction != Vector2.ZERO:
 		_update_facing(direction)
 
@@ -52,3 +59,8 @@ func _update_facing_indicator() -> void:
 func set_scripted_facing(direction: Vector2) -> void:
 	if direction != Vector2.ZERO:
 		_update_facing(direction)
+
+
+func ignore_held_horizontal_input() -> void:
+	_ignore_left = Input.is_action_pressed(&"move_left")
+	_ignore_right = Input.is_action_pressed(&"move_right")

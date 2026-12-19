@@ -27,20 +27,74 @@ var _movement_before: bool
 var _interaction_before: bool
 var _closing := false
 var _director: Node
+var _inventory_close: Callable
+var _last_modal_end := -1
+
+
+func blocks_inventory() -> bool:
+	return _closing or is_dialogue_active() or is_instance_valid(_director) or _inventory_close.is_valid()
+
+
+func accepts_inventory_tab(frame: int) -> bool:
+	return not blocks_inventory() and frame > _last_modal_end
+
+
+func reserve_inventory(close_for_handoff: Callable) -> bool:
+	if blocks_inventory() or not close_for_handoff.is_valid():
+		return false
+	_inventory_close = close_for_handoff
+	_movement_before = player.is_movement_enabled()
+	_interaction_before = detector.is_interaction_enabled()
+	return true
+
+
+func release_inventory(close_for_handoff: Callable) -> bool:
+	if _inventory_close != close_for_handoff:
+		return false
+	_inventory_close = Callable()
+	return true
+
+
+# A higher priority owner inherits the original flags, never the temporary lock.
+func prior_movement_enabled() -> bool:
+	if _inventory_close.is_valid() or is_dialogue_active():
+		return _movement_before
+	return player.is_movement_enabled()
+
+
+func prior_interaction_enabled() -> bool:
+	if _inventory_close.is_valid() or is_dialogue_active():
+		return _interaction_before
+	return detector.is_interaction_enabled()
+
+
+func _take_inventory() -> void:
+	var close := _inventory_close
+	_inventory_close = Callable()
+	if close.is_valid():
+		close.call()
 
 
 func is_dialogue_active() -> bool:
 	return _state != State.IDLE
 
 
-func reserve_for_cutscene(director: Node, inset: float) -> bool:
-	if not is_instance_valid(director) or _closing or is_dialogue_active() or is_instance_valid(_director):
+func reserve_for_cutscene(director: Node) -> bool:
+	if not is_instance_valid(director) or _closing or is_instance_valid(_director):
 		return false
 	if not is_instance_valid(_ui) or not _ui.is_node_ready() or not _ui.is_inside_tree() or _ui.is_queued_for_deletion():
 		return false
 	_director = director
-	_ui.set_cinematic_inset(inset)
 	return true
+
+
+func begin_cutscene(director: Node, inset: float) -> void:
+	if director != _director:
+		return
+	_abort()
+	_take_inventory()
+	if director == _director and is_instance_valid(_ui):
+		_ui.set_cinematic_inset(inset)
 
 
 func release_cutscene(director: Node) -> void:
@@ -49,6 +103,7 @@ func release_cutscene(director: Node) -> void:
 	_abort()
 	if is_instance_valid(_ui):
 		_ui.set_cinematic_inset(0.0)
+	_last_modal_end = Engine.get_process_frames()
 	_director = null
 
 
@@ -62,15 +117,18 @@ func start_dialogue(data: DialogueData, director: Node = null) -> bool:
 			return false
 		if not dependency.is_node_ready() or dependency.is_queued_for_deletion():
 			return false
+	_movement_before = prior_movement_enabled()
+	_interaction_before = prior_interaction_enabled()
 	_data = data
 	_state = State.TYPING
-	_movement_before = player.is_movement_enabled()
-	_interaction_before = detector.is_interaction_enabled()
 	for dependency in [player, detector, _ui]:
 		dependency.tree_exiting.connect(_abort)
+	_take_inventory()
+	if _data != data or director != _director:
+		return false
 	player.set_movement_enabled(false)
 	detector.set_interaction_enabled(false)
-	if not is_dialogue_active():
+	if _data != data or director != _director:
 		return false
 	_begin_line()
 	dialogue_started.emit(data.dialogue_id)
@@ -162,8 +220,11 @@ func _abort() -> void:
 	_choice = 0
 	_length = 0
 	_revealed = 0.0
-	if is_instance_valid(player):
-		player.set_movement_enabled(_movement_before)
-	if is_instance_valid(detector):
-		detector.set_interaction_enabled(_interaction_before)
+	_last_modal_end = Engine.get_process_frames()
+	# A director owns the outer lock, including interrupted standalone dialogue.
+	if not is_instance_valid(_director):
+		if is_instance_valid(player):
+			player.set_movement_enabled(_movement_before)
+		if is_instance_valid(detector):
+			detector.set_interaction_enabled(_interaction_before)
 	_closing = false

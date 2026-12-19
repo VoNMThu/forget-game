@@ -32,6 +32,10 @@ IDLE → TYPING → WAITING_FOR_ADVANCE. Space (dialogue_advance) completes typi
 
 The controller snapshots Player.is_movement_enabled() and detector.is_interaction_enabled(), then disables both through their setters. Do not replace dependencies or change these flags during playback. Cleanup resets UI and restores both prior flags before choice_selected(dialogue_id: StringName, choice_id: StringName), then dialogue_finished(dialogue_id: StringName, selected_choice_id: StringName). The latter receives an empty choice ID for linear dialogue and can start another dialogue. Tree exit aborts silently and restores surviving dependencies.
 
+## Modal handoff
+
+A validated standalone start takes priority over inventory. The controller marks dialogue active before asking inventory to hide, preserving the flags from before inventory opened. A valid cutscene may interrupt standalone dialogue without emitting dialogue_finished or selecting a choice. Starts during another dialogue's cleanup remain rejected. Cutscene-owned dialogue never restores the outer lock.
+
 ## Presentation
 
 Edit characters_per_second (default 35) on the controller. In dialogue_ui.tscn edit Stack's Theme, panel margins, portrait minimum size and the root accent. The body wraps before reveal and the stack grows upward. Split screen-length passages into separate lines. Choices appear directly below the final line inside the same box. The Space hint stays at the bottom right during selection. Use short choice labels that fit the scroll window. The project default font is used. No branching graph, persistent effects, localization, audio, history, cancellation or final art.
