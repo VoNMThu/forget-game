@@ -1,0 +1,243 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/cutscene_test.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/camera/camera_controller.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/components/interactable.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/components/dialogue_controller.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/components/cutscene_controller.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://tests/placeholder_actor.tscn" id="7"]
+[ext_resource type="Script" path="res://scripts/resources/cutscene_data.gd" id="8"]
+[ext_resource type="Resource" path="res://data/cutscenes/test/a_sequence.tres" id="9"]
+[ext_resource type="Resource" path="res://data/cutscenes/test/b_parallel.tres" id="10"]
+[ext_resource type="Resource" path="res://data/cutscenes/test/c_memory.tres" id="11"]
+[ext_resource type="Resource" path="res://data/cutscenes/test/d_camera.tres" id="12"]
+[ext_resource type="Resource" path="res://data/cutscenes/test/e_dialogue.tres" id="13"]
+
+[sub_resource type="RectangleShape2D" id="Station"]
+size = Vector2(48, 36)
+
+[sub_resource type="RectangleShape2D" id="Obstacle"]
+size = Vector2(72, 76)
+
+[sub_resource type="ConcavePolygonShape2D" id="Edges"]
+segments = PackedVector2Array(120, 80, 1160, 80, 1160, 80, 1160, 640, 1160, 640, 120, 640, 120, 640, 120, 80)
+
+[node name="CutsceneTest" type="Node2D"]
+script = ExtResource("1")
+examples = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")])
+
+[node name="Floor" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(120, 80, 1160, 80, 1160, 640, 120, 640)
+color = Color(0.141176, 0.231373, 0.376471, 1)
+
+[node name="Walls" type="StaticBody2D" parent="."]
+
+[node name="Edges" type="CollisionShape2D" parent="Walls"]
+shape = SubResource("Edges")
+
+[node name="Obstacle" type="StaticBody2D" parent="."]
+position = Vector2(640, 260)
+
+[node name="Block" type="Polygon2D" parent="Obstacle"]
+polygon = PackedVector2Array(-36, -38, 36, -38, 36, 38, -36, 38)
+color = Color(0.062745, 0.094118, 0.180392, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Obstacle"]
+shape = SubResource("Obstacle")
+
+[node name="Stations" type="Node2D" parent="."]
+
+[node name="A" type="StaticBody2D" parent="Stations"]
+position = Vector2(300, 390)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Stations/A"]
+shape = SubResource("Station")
+
+[node name="Block" type="Polygon2D" parent="Stations/A"]
+polygon = PackedVector2Array(-24, -18, 24, -18, 24, 18, -24, 18)
+color = Color(0.278431, 0.403922, 0.552941, 1)
+
+[node name="Label" type="Label" parent="Stations/A"]
+offset_left = -24.0
+offset_top = -18.0
+offset_right = 24.0
+offset_bottom = 18.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.619608, 0.72549, 0.807843, 1)
+text = "A"
+
+[node name="Interactable" parent="Stations/A" node_paths=PackedStringArray("obstruction_body") instance=ExtResource("4")]
+position = Vector2(0, 40)
+prompt_offset = Vector2(0, -66)
+interaction_id = &"station_a"
+obstruction_body = NodePath("..")
+
+[node name="B" type="StaticBody2D" parent="Stations"]
+position = Vector2(470, 390)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Stations/B"]
+shape = SubResource("Station")
+
+[node name="Block" type="Polygon2D" parent="Stations/B"]
+polygon = PackedVector2Array(-24, -18, 24, -18, 24, 18, -24, 18)
+color = Color(0.278431, 0.403922, 0.552941, 1)
+
+[node name="Label" type="Label" parent="Stations/B"]
+offset_left = -24.0
+offset_top = -18.0
+offset_right = 24.0
+offset_bottom = 18.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.619608, 0.72549, 0.807843, 1)
+text = "B"
+
+[node name="Interactable" parent="Stations/B" node_paths=PackedStringArray("obstruction_body") instance=ExtResource("4")]
+position = Vector2(0, 40)
+prompt_offset = Vector2(0, -66)
+interaction_id = &"station_b"
+obstruction_body = NodePath("..")
+
+[node name="C" type="StaticBody2D" parent="Stations"]
+position = Vector2(640, 390)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Stations/C"]
+shape = SubResource("Station")
+
+[node name="Block" type="Polygon2D" parent="Stations/C"]
+polygon = PackedVector2Array(-24, -18, 24, -18, 24, 18, -24, 18)
+color = Color(0.278431, 0.403922, 0.552941, 1)
+
+[node name="Label" type="Label" parent="Stations/C"]
+offset_left = -24.0
+offset_top = -18.0
+offset_right = 24.0
+offset_bottom = 18.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.619608, 0.72549, 0.807843, 1)
+text = "C"
+
+[node name="Interactable" parent="Stations/C" node_paths=PackedStringArray("obstruction_body") instance=ExtResource("4")]
+position = Vector2(0, 40)
+prompt_offset = Vector2(0, -66)
+interaction_id = &"station_c"
+obstruction_body = NodePath("..")
+
+[node name="D" type="StaticBody2D" parent="Stations"]
+position = Vector2(810, 390)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Stations/D"]
+shape = SubResource("Station")
+
+[node name="Block" type="Polygon2D" parent="Stations/D"]
+polygon = PackedVector2Array(-24, -18, 24, -18, 24, 18, -24, 18)
+color = Color(0.278431, 0.403922, 0.552941, 1)
+
+[node name="Label" type="Label" parent="Stations/D"]
+offset_left = -24.0
+offset_top = -18.0
+offset_right = 24.0
+offset_bottom = 18.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.619608, 0.72549, 0.807843, 1)
+text = "D"
+
+[node name="Interactable" parent="Stations/D" node_paths=PackedStringArray("obstruction_body") instance=ExtResource("4")]
+position = Vector2(0, 40)
+prompt_offset = Vector2(0, -66)
+interaction_id = &"station_d"
+obstruction_body = NodePath("..")
+
+[node name="E" type="StaticBody2D" parent="Stations"]
+position = Vector2(980, 390)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Stations/E"]
+shape = SubResource("Station")
+
+[node name="Block" type="Polygon2D" parent="Stations/E"]
+polygon = PackedVector2Array(-24, -18, 24, -18, 24, 18, -24, 18)
+color = Color(0.278431, 0.403922, 0.552941, 1)
+
+[node name="Label" type="Label" parent="Stations/E"]
+offset_left = -24.0
+offset_top = -18.0
+offset_right = 24.0
+offset_bottom = 18.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.619608, 0.72549, 0.807843, 1)
+text = "E"
+
+[node name="Interactable" parent="Stations/E" node_paths=PackedStringArray("obstruction_body") instance=ExtResource("4")]
+position = Vector2(0, 40)
+prompt_offset = Vector2(0, -66)
+interaction_id = &"station_e"
+obstruction_body = NodePath("..")
+
+[node name="Actor" parent="." instance=ExtResource("7")]
+position = Vector2(400, 260)
+
+[node name="Player" parent="." instance=ExtResource("2")]
+position = Vector2(640, 460)
+
+[node name="Memory" type="Polygon2D" parent="."]
+visible = false
+position = Vector2(640, 260)
+polygon = PackedVector2Array(0, -88, 88, 0, 0, 88, -88, 0)
+color = Color(0.807843, 0.396078, 0.541176, 1)
+
+[node name="Left" type="Marker2D" parent="."]
+position = Vector2(400, 260)
+
+[node name="Right" type="Marker2D" parent="."]
+position = Vector2(880, 260)
+
+[node name="Clear" type="Marker2D" parent="."]
+position = Vector2(640, 132)
+
+[node name="UpperLeft" type="Marker2D" parent="."]
+position = Vector2(400, 164)
+
+[node name="UpperRight" type="Marker2D" parent="."]
+position = Vector2(880, 164)
+
+[node name="WalkStart" type="Marker2D" parent="."]
+position = Vector2(300, 510)
+
+[node name="WalkEnd" type="Marker2D" parent="."]
+position = Vector2(470, 510)
+
+[node name="Detail" type="Marker2D" parent="."]
+position = Vector2(550, 300)
+
+[node name="Center" type="Marker2D" parent="."]
+position = Vector2(640, 360)
+
+[node name="CameraController" parent="." instance=ExtResource("3")]
+position = Vector2(640, 360)
+
+[node name="DialogueController" parent="." node_paths=PackedStringArray("player", "detector") instance=ExtResource("5")]
+player = NodePath("../Player")
+detector = NodePath("../Player/InteractionDetector")
+
+[node name="CutsceneController" parent="." node_paths=PackedStringArray("dialogue", "camera") instance=ExtResource("6")]
+dialogue = NodePath("../DialogueController")
+camera = NodePath("../CameraController")
+bindings = Dictionary[StringName, NodePath]({
+&"player": NodePath("../Player"),
+&"actor": NodePath("../Actor"),
+&"memory": NodePath("../Memory"),
+&"left": NodePath("../Left"),
+&"right": NodePath("../Right"),
+&"clear": NodePath("../Clear"),
+&"upper_left": NodePath("../UpperLeft"),
+&"upper_right": NodePath("../UpperRight"),
+&"walk_start": NodePath("../WalkStart"),
+&"walk_end": NodePath("../WalkEnd"),
+&"detail": NodePath("../Detail"),
+&"center": NodePath("../Center")
+})

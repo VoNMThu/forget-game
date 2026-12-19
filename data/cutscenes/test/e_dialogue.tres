@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="CutsceneData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/cutscene_data.gd" id="data"]
+[ext_resource type="Script" path="res://scripts/resources/cutscene_step.gd" id="step"]
+[ext_resource type="Script" path="res://scripts/resources/cutscene_action.gd" id="action"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="dialogue"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="line"]
+
+[sub_resource type="Resource" id="a_0_0"]
+script = ExtResource("action")
+kind = 2
+target_id = &"actor"
+destination_id = &"left"
+speed = 200.0
+waypoint_ids = Array[StringName]([&"clear", &"upper_left"])
+
+[sub_resource type="Resource" id="s_0"]
+script = ExtResource("step")
+execution_mode = 0
+actions = Array[ExtResource("action")]([SubResource("a_0_0")])
+
+[sub_resource type="Resource" id="line0"]
+script = ExtResource("line")
+speaker_id = &"an"
+speaker_name = "An"
+text = "Cậu đọc rõ dòng chữ này không?"
+
+[sub_resource type="Resource" id="dialogue1"]
+script = ExtResource("dialogue")
+dialogue_id = &"e_line_1"
+lines = Array[ExtResource("line")]([SubResource("line0")])
+
+[sub_resource type="Resource" id="move1"]
+script = ExtResource("action")
+kind = 2
+target_id = &"actor"
+destination_id = &"right"
+waypoint_ids = Array[StringName]([&"upper_left", &"upper_right"])
+speed = 160.0
+
+[sub_resource type="Resource" id="speak1"]
+script = ExtResource("action")
+kind = 1
+dialogue = SubResource("dialogue1")
+
+[sub_resource type="Resource" id="s_1"]
+script = ExtResource("step")
+execution_mode = 1
+actions = Array[ExtResource("action")]([SubResource("move1"), SubResource("speak1")])
+
+[sub_resource type="Resource" id="line1"]
+script = ExtResource("line")
+speaker_id = &"minh"
+speaker_name = "Minh"
+text = "Rõ lắm. Tớ còn nhìn thấy cả dấu hỏi và dấu ngã."
+
+[sub_resource type="Resource" id="dialogue2"]
+script = ExtResource("dialogue")
+dialogue_id = &"e_line_2"
+lines = Array[ExtResource("line")]([SubResource("line1")])
+
+[sub_resource type="Resource" id="move2"]
+script = ExtResource("action")
+kind = 2
+target_id = &"actor"
+destination_id = &"left"
+waypoint_ids = Array[StringName]([&"upper_right", &"upper_left"])
+speed = 160.0
+
+[sub_resource type="Resource" id="speak2"]
+script = ExtResource("action")
+kind = 1
+dialogue = SubResource("dialogue2")
+
+[sub_resource type="Resource" id="s_2"]
+script = ExtResource("step")
+execution_mode = 1
+actions = Array[ExtResource("action")]([SubResource("move2"), SubResource("speak2")])
+
+[resource]
+script = ExtResource("data")
+cutscene_id = &"e_dialogue"
+steps = Array[ExtResource("step")]([SubResource("s_0"), SubResource("s_1"), SubResource("s_2")])

@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CutsceneData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/cutscene_data.gd" id="data"]
+[ext_resource type="Script" path="res://scripts/resources/cutscene_step.gd" id="step"]
+[ext_resource type="Script" path="res://scripts/resources/cutscene_action.gd" id="action"]
+[ext_resource type="Resource" path="res://data/dialogue/test/test_conversation.tres" id="sample"]
+
+[sub_resource type="Resource" id="a_0_0"]
+script = ExtResource("action")
+kind = 2
+target_id = &"actor"
+destination_id = &"left"
+speed = 200.0
+waypoint_ids = Array[StringName]([&"clear", &"upper_left"])
+
+[sub_resource type="Resource" id="s_0"]
+script = ExtResource("step")
+execution_mode = 0
+actions = Array[ExtResource("action")]([SubResource("a_0_0")])
+
+[sub_resource type="Resource" id="a_1_0"]
+script = ExtResource("action")
+kind = 2
+target_id = &"actor"
+destination_id = &"right"
+waypoint_ids = Array[StringName]([])
+
+[sub_resource type="Resource" id="a_1_1"]
+script = ExtResource("action")
+kind = 1
+dialogue = ExtResource("sample")
+
+[sub_resource type="Resource" id="a_1_2"]
+script = ExtResource("action")
+kind = 5
+duration = 12
+
+[sub_resource type="Resource" id="s_1"]
+script = ExtResource("step")
+execution_mode = 1
+actions = Array[ExtResource("action")]([SubResource("a_1_0"), SubResource("a_1_1"), SubResource("a_1_2")])
+
+[resource]
+script = ExtResource("data")
+cutscene_id = &"e_blocked"
+steps = Array[ExtResource("step")]([SubResource("s_0"), SubResource("s_1")])

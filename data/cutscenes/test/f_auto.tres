@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CutsceneData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/cutscene_data.gd" id="data"]
+[ext_resource type="Script" path="res://scripts/resources/cutscene_step.gd" id="step"]
+[ext_resource type="Script" path="res://scripts/resources/cutscene_action.gd" id="action"]
+
+[sub_resource type="Resource" id="a_0_0"]
+script = ExtResource("action")
+kind = 0
+duration = 0.6
+
+[sub_resource type="Resource" id="a_0_1"]
+script = ExtResource("action")
+kind = 6
+text = "Bắt đầu kiểm tra tự động."
+
+[sub_resource type="Resource" id="a_0_2"]
+script = ExtResource("action")
+kind = 0
+duration = 0.3
+
+[sub_resource type="Resource" id="s_0"]
+script = ExtResource("step")
+execution_mode = 0
+actions = Array[ExtResource("action")]([SubResource("a_0_0"), SubResource("a_0_1"), SubResource("a_0_2")])
+
+[resource]
+script = ExtResource("data")
+cutscene_id = &"f_auto"
+steps = Array[ExtResource("step")]([SubResource("s_0")])
