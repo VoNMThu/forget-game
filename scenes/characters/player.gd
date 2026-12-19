@@ -47,3 +47,8 @@ func _update_facing(direction: Vector2) -> void:
 func _update_facing_indicator() -> void:
 	# The down-facing triangle turns clockwise through the enum order.
 	_facing_indicator.rotation = facing_direction * PI / 2.0
+
+
+func set_scripted_facing(direction: Vector2) -> void:
+	if direction != Vector2.ZERO:
+		_update_facing(direction)
