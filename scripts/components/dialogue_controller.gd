@@ -28,11 +28,12 @@ var _interaction_before: bool
 var _closing := false
 var _director: Node
 var _inventory_close: Callable
+var _pending_dialogue: Node
 var _last_modal_end := -1
 
 
 func blocks_inventory() -> bool:
-	return _closing or is_dialogue_active() or is_instance_valid(_director) or _inventory_close.is_valid()
+	return is_instance_valid(_pending_dialogue) or _closing or is_dialogue_active() or is_instance_valid(_director) or _inventory_close.is_valid()
 
 
 func accepts_inventory_tab(frame: int) -> bool:
@@ -84,6 +85,7 @@ func reserve_for_cutscene(director: Node) -> bool:
 		return false
 	if not is_instance_valid(_ui) or not _ui.is_node_ready() or not _ui.is_inside_tree() or _ui.is_queued_for_deletion():
 		return false
+	_pending_dialogue = null
 	_director = director
 	return true
 
@@ -107,7 +109,24 @@ func release_cutscene(director: Node) -> void:
 	_director = null
 
 
-func start_dialogue(data: DialogueData, director: Node = null) -> bool:
+## Reserve only for the synchronous commit preceding a dialogue.
+func reserve_dialogue(requester: Node, data: DialogueData) -> bool:
+	if not is_instance_valid(requester) or not _can_start_dialogue(data, null):
+		return false
+	_pending_dialogue = requester
+	return true
+
+
+func release_dialogue_reservation(requester: Node) -> bool:
+	if not is_instance_valid(requester) or _pending_dialogue != requester:
+		return false
+	_pending_dialogue = null
+	return true
+
+
+func _can_start_dialogue(data: DialogueData, director: Node) -> bool:
+	if is_instance_valid(_pending_dialogue):
+		return false
 	if director != _director:
 		return false
 	if _closing or is_dialogue_active() or data == null or not data.is_valid():
@@ -117,6 +136,12 @@ func start_dialogue(data: DialogueData, director: Node = null) -> bool:
 			return false
 		if not dependency.is_node_ready() or dependency.is_queued_for_deletion():
 			return false
+	return true
+
+
+func start_dialogue(data: DialogueData, director: Node = null) -> bool:
+	if not _can_start_dialogue(data, director):
+		return false
 	_movement_before = prior_movement_enabled()
 	_interaction_before = prior_interaction_enabled()
 	_data = data
