@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="data"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="line"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_choice.gd" id="choice"]
+
+[sub_resource type="Resource" id="line0"]
+script = ExtResource("line")
+speaker_id = &"description"
+speaker_name = ""
+text = "Có một tờ giấy gấp đôi trên sàn."
+
+[sub_resource type="Resource" id="choice0"]
+script = ExtResource("choice")
+choice_id = &"take_paper"
+text = "Cầm tờ giấy lên."
+
+[sub_resource type="Resource" id="choice1"]
+script = ExtResource("choice")
+choice_id = &"ignore_paper"
+text = "Bỏ qua."
+
+[resource]
+script = ExtResource("data")
+dialogue_id = &"test_choice"
+lines = Array[ExtResource("line")]([SubResource("line0")])
+choices = Array[ExtResource("choice")]([SubResource("choice0"), SubResource("choice1")])

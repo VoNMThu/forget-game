@@ -32,6 +32,10 @@ func set_movement_enabled(enabled: bool) -> void:
 		velocity = Vector2.ZERO
 
 
+func is_movement_enabled() -> bool:
+	return _movement_enabled
+
+
 func _update_facing(direction: Vector2) -> void:
 	if direction.x != 0.0:
 		facing_direction = FacingDirection.LEFT if direction.x < 0.0 else FacingDirection.RIGHT
