@@ -1,6 +1,8 @@
 class_name DialogueUI
 extends CanvasLayer
 
+var _cinematic_inset := 0.0
+
 @export var accent := Color("ce658a")
 
 @onready var _portrait: TextureRect = %Portrait
@@ -78,3 +80,8 @@ func reset() -> void:
 	_speaker.text = ""
 	_portrait.texture = null
 	reveal(0, false)
+
+
+func set_cinematic_inset(pixels: float) -> void:
+	$Stack.position.y += _cinematic_inset - pixels
+	_cinematic_inset = pixels
