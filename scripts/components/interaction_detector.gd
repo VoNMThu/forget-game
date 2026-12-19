@@ -90,7 +90,14 @@ func try_interact() -> void:
 		_pending_interactions += 1
 
 
-func _select_target() -> INTERACTABLE:
+## Physics tick only. Never changes the world prompt or activation queue.
+func query_target(eligible: Callable) -> INTERACTABLE:
+	if not eligible.is_valid() or not is_inside_tree() or not is_instance_valid(_interactor):
+		return null
+	return _select_target(eligible)
+
+
+func _select_target(eligible: Callable = Callable()) -> INTERACTABLE:
 	var origin: Vector2 = _interactor.global_position
 	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
 	var selected: INTERACTABLE
@@ -101,6 +108,8 @@ func _select_target() -> INTERACTABLE:
 		if not is_instance_valid(candidate) or visited.has(candidate) or not candidate.can_interact(_interactor):
 			continue
 		visited[candidate] = true
+		if eligible.is_valid() and not eligible.call(candidate):
+			continue
 		var distance := _nearest_clear_distance(space, origin, candidate)
 		if distance < INF and _is_preferred(candidate, distance, selected, selected_distance):
 			selected = candidate

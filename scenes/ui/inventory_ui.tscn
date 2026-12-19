@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/ui/inventory_ui.gd" id="1"]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/item_inspect_panel.tscn" id="2"]
+
 [sub_resource type="StyleBoxFlat" id="Frame"]
 bg_color = Color(0.062745, 0.094118, 0.180392, 1)
 border_color = Color(0.278431, 0.403922, 0.552941, 1)
@@ -94,3 +96,5 @@ text = "[Space] Dùng"
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 17
 text = "[Tab] Đóng"
+
+[node name="Inspection" parent="." instance=ExtResource("2")]

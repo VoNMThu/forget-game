@@ -27,6 +27,7 @@ var _movement_before: bool
 var _interaction_before: bool
 var _closing := false
 var _director: Node
+var _resume_inventory: Callable
 var _inventory_close: Callable
 var _pending_dialogue: Node
 var _last_modal_end := -1
@@ -38,6 +39,11 @@ func blocks_inventory() -> bool:
 
 func accepts_inventory_tab(frame: int) -> bool:
 	return not blocks_inventory() and frame > _last_modal_end
+
+
+func owns_inventory(owner_close: Callable) -> bool:
+	return _inventory_close == owner_close and not _closing and not is_dialogue_active() \
+		and not is_instance_valid(_director) and not is_instance_valid(_pending_dialogue)
 
 
 func reserve_inventory(close_for_handoff: Callable) -> bool:
@@ -53,7 +59,8 @@ func release_inventory(close_for_handoff: Callable) -> bool:
 	if _inventory_close != close_for_handoff:
 		return false
 	_inventory_close = Callable()
-	return true
+	_resume_inventory = Callable()
+	return not is_dialogue_active() and not is_instance_valid(_director)
 
 
 # A higher priority owner inherits the original flags, never the temporary lock.
@@ -140,6 +147,16 @@ func _can_start_dialogue(data: DialogueData, director: Node) -> bool:
 
 
 func start_dialogue(data: DialogueData, director: Node = null) -> bool:
+	return _start(data, director, Callable())
+
+
+func start_inventory_feedback(data: DialogueData, owner_close: Callable, resume: Callable) -> bool:
+	if not resume.is_valid() or owner_close != _inventory_close or not owner_close.is_valid():
+		return false
+	return _start(data, null, resume)
+
+
+func _start(data: DialogueData, director: Node, resume: Callable) -> bool:
 	if not _can_start_dialogue(data, director):
 		return false
 	_movement_before = prior_movement_enabled()
@@ -148,7 +165,9 @@ func start_dialogue(data: DialogueData, director: Node = null) -> bool:
 	_state = State.TYPING
 	for dependency in [player, detector, _ui]:
 		dependency.tree_exiting.connect(_abort)
-	_take_inventory()
+	_resume_inventory = resume
+	if not resume.is_valid():
+		_take_inventory()
 	if _data != data or director != _director:
 		return false
 	player.set_movement_enabled(false)
@@ -217,6 +236,9 @@ func _advance() -> void:
 
 func _finish(result: StringName) -> void:
 	var id := _data.dialogue_id
+	# Only this completed run may return to its suspended inventory.
+	var resume := _resume_inventory
+	_resume_inventory = Callable()
 	_abort()
 	# Keep both notifications together. A finished listener may start another run.
 	_closing = true
@@ -224,6 +246,11 @@ func _finish(result: StringName) -> void:
 		choice_selected.emit(id, result)
 	_closing = false
 	dialogue_finished.emit(id, result)
+	if resume.is_valid() and _inventory_close.is_valid() and not is_dialogue_active():
+		if is_instance_valid(_director) or is_instance_valid(_pending_dialogue):
+			_inventory_close.call()
+		else:
+			resume.call()
 
 
 func _exit_tree() -> void:
@@ -247,7 +274,11 @@ func _abort() -> void:
 	_revealed = 0.0
 	_last_modal_end = Engine.get_process_frames()
 	# A director owns the outer lock, including interrupted standalone dialogue.
-	if not is_instance_valid(_director):
+	var interrupted := _resume_inventory.is_valid()
+	_resume_inventory = Callable()
+	if interrupted and _inventory_close.is_valid() and not is_instance_valid(_director):
+		_inventory_close.call()
+	elif not is_instance_valid(_director) and not _inventory_close.is_valid():
 		if is_instance_valid(player):
 			player.set_movement_enabled(_movement_before)
 		if is_instance_valid(detector):

@@ -18,6 +18,7 @@ const Detector = preload("res://scripts/components/interaction_detector.gd")
 @onready var _ui: InventoryUI = $InventoryUI
 
 var _open := false
+var _suspended := false
 var _tab_down := false
 var _pending_tab := -1
 var _transitioning := false
@@ -32,6 +33,8 @@ var _watched: Array[Node] = []
 
 func _ready() -> void:
 	set_process(false)
+	if not inspect_requested.is_connected(_inspect):
+		inspect_requested.connect(_inspect)
 	if is_instance_valid(inventory):
 		inventory.inventory_changed.connect(_sync_selection)
 		_sync_selection()
@@ -46,7 +49,56 @@ func _exit_tree() -> void:
 
 
 func is_inventory_open() -> bool:
-	return _open
+	return _open and not _suspended
+
+
+func is_inspecting() -> bool:
+	return is_inventory_open() and is_instance_valid(_ui) and _ui.is_inspecting()
+
+
+func _inspect(item: ItemData) -> void:
+	if is_inventory_open() and item != null and item.can_inspect and item == get_selected_item():
+		_ui.show_inspection(item)
+
+
+func can_use_selected(item: ItemData) -> bool:
+	if not is_inventory_open() or _transitioning or is_inspecting() or _pending_tab >= 0:
+		return false
+	for dependency in _watched:
+		if not is_instance_valid(dependency) or not dependency.is_inside_tree() or dependency.is_queued_for_deletion():
+			return false
+	if cutscene.is_cutscene_active() or not dialogue.owns_inventory(close_inventory):
+		return false
+	return item != null and item.can_use and item == get_selected_item()
+
+
+func show_use_failure(data: DialogueData) -> bool:
+	if not is_inventory_open() or is_inspecting() or data == null or not data.is_valid():
+		return false
+	_pending_tab = -1
+	set_process(false)
+	_suspended = true
+	_ui.hide()
+	if not _open or not is_instance_valid(dialogue):
+		close_inventory()
+		return false
+	if dialogue.start_inventory_feedback(data, close_inventory, _resume_after_feedback):
+		return true
+	_resume_after_feedback()
+	return false
+
+
+func _resume_after_feedback() -> void:
+	if not _open or not _suspended:
+		return
+	if not is_instance_valid(dialogue) or not dialogue.owns_inventory(close_inventory):
+		close_inventory()
+		return
+	if not is_instance_valid(_ui) or not is_instance_valid(cutscene) or cutscene.is_cutscene_active():
+		close_inventory()
+		return
+	_suspended = false
+	_ui.show()
 
 
 func open_inventory() -> bool:
@@ -95,12 +147,14 @@ func close_inventory() -> void:
 	set_process(false)
 	var announced := not _transitioning
 	_open = false
+	_suspended = false
 	_transitioning = true
 	for node in _watched:
 		if is_instance_valid(node) and node.tree_exiting.is_connected(close_inventory):
 			node.tree_exiting.disconnect(close_inventory)
 	_watched.clear()
 	if is_instance_valid(_ui):
+		_ui.close_inspection()
 		_ui.hide()
 	if is_instance_valid(_player):
 		if Input.is_action_pressed(&"inventory_previous") or Input.is_action_pressed(&"inventory_next"):
@@ -137,7 +191,7 @@ func select_previous() -> void:
 
 
 func _move_selection(delta: int) -> void:
-	if not _open or not is_instance_valid(inventory) or inventory.get_item_count() < 2:
+	if not is_inventory_open() or not is_instance_valid(inventory) or inventory.get_item_count() < 2:
 		return
 	var items := inventory.get_items()
 	_select(items, posmod(_index + delta, items.size()))
@@ -188,7 +242,7 @@ func _handle_tab(event: InputEventKey) -> void:
 		return
 	_tab_down = true
 	var frame := Engine.get_process_frames()
-	if _open or _can_open_from_tab(frame):
+	if is_inventory_open() or _can_open_from_tab(frame):
 		# Let any higher-priority request in this frame reserve first.
 		_pending_tab = frame
 		set_process(true)
@@ -215,12 +269,17 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_handle_tab(event)
 		return
-	if not _open:
+	if not is_inventory_open():
 		return
 	var previous := event.is_action(&"inventory_previous")
 	var following := event.is_action(&"inventory_next")
 	var inspect := event.is_action(&"inventory_inspect")
 	var use_item := event.is_action(&"inventory_use")
+	if is_inspecting() and (event.is_action(&"move_up") or event.is_action(&"move_down")):
+		get_viewport().set_input_as_handled()
+		if event.pressed and not event.echo:
+			_ui.scroll_inspection(-1 if event.is_action(&"move_up") else 1)
+		return
 	if not (previous or following or inspect or use_item):
 		return
 	# The detector must see E release to clear its own held-key guard.
@@ -228,6 +287,10 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if event.is_echo() or not event.is_pressed():
+		return
+	if is_inspecting() and not (previous or following):
+		if inspect:
+			_ui.close_inspection()
 		return
 	if previous:
 		select_previous()
