@@ -17,7 +17,7 @@ func _on_interacted(_actor: Node2D) -> void:
 
 ## Controller API
 
-start_cutscene(data: CutsceneData) -> bool validates all steps and resolved references before taking control. False indicates a rejected request, including overlap, busy dialogue or invalid configuration. Read last_error immediately. Rejection sends no lifecycle signals. is_cutscene_active() -> bool includes entry and exit.
+start_cutscene(data: CutsceneData) -> bool validates all steps and resolved references before taking control. False indicates a rejected request, including overlapping cutscenes, dialogue cleanup or invalid configuration. Read last_error immediately. Rejection sends no lifecycle signals. is_cutscene_active() -> bool includes entry and exit.
 
 Accepted runs emit cutscene_started(cutscene_id), step_started(step_index) and step_finished(step_index) with zero-based indices. Exactly one terminal signal follows cleanup, either cutscene_finished(cutscene_id) or cutscene_failed(cutscene_id, reason). IDs are StringName, indices int and reasons String. A terminal listener may start another run if dependencies remain available.
 
@@ -45,7 +45,7 @@ Camera commands complete on acceptance. Add WAIT for framing time if desired. Ex
 
 ScriptedActorMovement owns per-job waypoint progress. Each physics tick caps speed at the remaining distance divided by delta and uses move_and_slide. Defaults are 80 px/s, 2 px tolerance and 2 s blocked_timeout without meaningful progress. All three must be finite and positive. No snapping or pathfinding. Place reachable markers with clearance for the actor's collision shape. Use floating CharacterBody2D actors with set_scripted_facing(direction: Vector2) and suspend autonomous motion beforehand. The test actor reuses the Player script with normal input disabled. The real Player remains input-locked throughout.
 
-Entry snapshots movement and interaction flags and reserves DialogueController. Normal start_dialogue(data) remains available outside cutscenes. The director supplies itself as the optional second argument inside its reservation. Nested dialogue restores the locked flags. Its normal keyboard controls apply, including choices. Only CutsceneUI consumes Space for fullscreen text, ignoring echoes. The physics scheduler opens each subsequent prompt on a later tick. There is no skip or Escape cancellation.
+Automatic startup marks the controller busy before deferring readiness checks. After validation, start_cutscene synchronously calls reserve_for_cutscene(director) before any presentation. It takes the original movement and interaction flags, including those inherited from inventory or standalone dialogue. begin_cutscene(director, inset) interrupts standalone dialogue or closes inventory while the reservation is held. CLEANUP blocks inventory until presentation, any nested dialogue and both flags have been restored. A preempted dialogue sends no completion or choice event. Normal start_dialogue(data) remains available outside cutscenes. The director supplies itself as the optional second argument inside its reservation. Nested dialogue restores the locked flags. Its normal keyboard controls apply, including choices. Only CutsceneUI consumes Space for fullscreen text, ignoring echoes. The physics scheduler opens each subsequent prompt on a later tick. There is no skip or Escape cancellation.
 
 ## Presentation and cleanup
 

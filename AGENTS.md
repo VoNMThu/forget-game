@@ -1,5 +1,5 @@
 # Forget project guidance
-Version: 1.0
+Version: 1.1
 
 ## 1. Project Overview
 
@@ -119,9 +119,27 @@ Do not hardcode narrative content into reusable gameplay systems.
 
 Avoid unnecessary global state.
 
-Do not implement save/load, inventory, dialogue frameworks, story rewind, ending systems, or other major systems until explicitly requested.
+Reuse the existing scene-local Interaction, Dialogue, Cutscene and Inventory components. Do not implement save/load, story rewind, ending systems or other major systems until explicitly requested.
 
 Story Rewind is currently under redesign and must not be implemented based on previous assumptions.
+
+### Modal Priority and Input
+
+- Preserve the priority Cutscene > Dialogue > Inventory (including Inspect) > gameplay. Share the same DialogueController and CutsceneController within a scene. Use existing reservations for handoffs. Do not introduce a global input manager.
+- Reserve control before presentation. Block inventory during higher-priority preparation, playback and cleanup. Transfer the original movement and interaction flags without briefly enabling either. Restore each flag only when the final owner releases it.
+- Use the Input Map. Ignore keyboard echo and prevent held or queued presses from carrying into a new modal. One press performs at most one action.
+- Keep cutscenes unskippable and preserve cinematic bars and dialogue safe margins. A cutscene may interrupt standalone dialogue without emitting normal dialogue completion.
+- See [Dialogue](docs/technical/dialogue_system.md) and [Cutscenes](docs/technical/cutscene_system.md).
+
+### Interaction and Inventory
+
+- Use [InteractionDetector](docs/technical/interaction_system.md) for world E and contextual targeting. Keep physical collision separate from interaction areas. Check the nearest clear eligible target within the configured reach (48 world units by default) before testing item compatibility. Never redirect a rejected use to a farther compatible target.
+- Keep ItemData definitions read-only at runtime. InventoryComponent owns the ordered collection of unique IDs. Seven visible slots do not limit capacity. Preserve selection by ID and cancel pending use when selection changes.
+- Use ItemGrantController for acquisitions. Retire a pickup only after insertion succeeds. Removing or consuming the item does not reactivate its source. Keep container visuals and collision intact.
+- Tab toggles the bag and closes Inspect with it. E toggles Inspect in the bag. A/D and Left/Right browse in both panels. Refresh inspection from the top when browsing. Close Inspect if the next item cannot be inspected or the inspected item is removed. W/S and Up/Down scroll.
+- Space requests use from either panel. Unsupported items receive feedback only. On success, apply the target's consumption policy once, close the bag and dispatch the scene effect. On failure, preserve ownership and selection. Resume the same panel after matching feedback only if no higher-priority modal has taken over.
+- Configure world E dialogue using ItemUseTarget.before_use and after_use. Keep post-use interaction available for configured targets even when one-time use is exhausted. Store dialogue in DialogueData resources and keep puzzle effects in scene scripts.
+- See [Inventory System](docs/technical/inventory_system.md), [Inventory UI](docs/technical/inventory_ui.md), [Pickup](docs/technical/item_pickup.md) and [Contextual Use](docs/technical/item_use.md). Keep diagnostic shortcuts and sample content in test scenes and test resources.
 
 ### Camera Design Rules
 

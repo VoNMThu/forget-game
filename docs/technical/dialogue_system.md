@@ -30,7 +30,13 @@ start_dialogue(data: DialogueData) -> bool returns false for missing dependencie
 
 IDLE → TYPING → WAITING_FOR_ADVANCE. Space (dialogue_advance) completes typing or, on a separate press, begins the next line. After the last line it finishes or opens WAITING_FOR_CHOICE at index zero. W/Up and S/Down (dialogue_choice_up/down) clamp selection. Space confirms. Keyboard echoes, mouse and Escape cannot advance or cancel. E remains owned by InteractionDetector.
 
-The controller snapshots Player.is_movement_enabled() and detector.is_interaction_enabled(), then disables both through their setters. Do not replace dependencies or change these flags during playback. Cleanup resets UI and restores both prior flags before choice_selected(dialogue_id: StringName, choice_id: StringName), then dialogue_finished(dialogue_id: StringName, selected_choice_id: StringName). The latter receives an empty choice ID for linear dialogue and can start another dialogue. Tree exit aborts silently and restores surviving dependencies.
+The controller snapshots Player.is_movement_enabled() and detector.is_interaction_enabled(), then disables both through their setters. Do not replace dependencies or change these flags during playback. For standalone dialogue with no continuing modal owner, cleanup resets the UI and restores both prior flags before choice_selected(dialogue_id: StringName, choice_id: StringName), then dialogue_finished(dialogue_id: StringName, selected_choice_id: StringName). The latter receives an empty choice ID for linear dialogue and can start another dialogue. Tree exit aborts silently. During a handoff the remaining owner controls restoration.
+
+Failed item use suspends Inventory or Inspect through start_inventory_feedback. The original gameplay flags stay locked. After dialogue_finished listeners run, only the matching session may resume its previous panel. A replacement dialogue or cutscene cancels the return. Pickup feedback reserves dialogue before inventory insertion. See [Inventory System](inventory_system.md).
+
+## Modal handoff
+
+A validated standalone start takes priority over inventory. The controller marks dialogue active before asking inventory to hide, preserving the flags from before inventory opened. A valid cutscene may interrupt standalone dialogue without emitting dialogue_finished or selecting a choice. Starts during another dialogue's cleanup remain rejected. Cutscene-owned dialogue never restores the outer lock.
 
 ## Presentation
 

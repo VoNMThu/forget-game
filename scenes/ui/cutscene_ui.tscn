@@ -37,6 +37,7 @@ mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
 [node name="Caption" type="Label" parent="Screen" unique_id=949482204]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0

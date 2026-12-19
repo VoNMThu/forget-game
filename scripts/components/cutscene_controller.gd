@@ -43,21 +43,24 @@ var _player: PlayerScript
 var _detector: DetectorScript
 var _expected: StringName
 var _generation := 0
+var _automatic_pending := false
 var last_error := ""
 
 
 func _ready() -> void:
 	if automatic != null:
+		_automatic_pending = true
 		_start_automatic.call_deferred()
 
 
 func _start_automatic() -> void:
+	_automatic_pending = false
 	if is_inside_tree() and automatic != null:
 		start_cutscene(automatic)
 
 
 func is_cutscene_active() -> bool:
-	return _phase != Phase.IDLE
+	return _automatic_pending or _phase != Phase.IDLE
 
 
 func _available(node: Variant) -> bool:
@@ -74,8 +77,8 @@ func start_cutscene(data: CutsceneData) -> bool:
 		return _reject("Cutscene already running")
 	if not _available(self) or not _available(dialogue) or not _available(camera) or not _available(_ui):
 		return _reject("Controller dependencies unavailable")
-	if not _available(dialogue.player) or not _available(dialogue.detector) or dialogue.is_dialogue_active():
-		return _reject("Input dependencies unavailable or dialogue busy")
+	if not _available(dialogue.player) or not _available(dialogue.detector):
+		return _reject("Input dependencies unavailable")
 	var scene := CutsceneBindings.new(self, bindings)
 	var error := scene.validate(data, camera, dialogue.player)
 	if not error.is_empty():
@@ -86,7 +89,7 @@ func start_cutscene(data: CutsceneData) -> bool:
 	for node in scene.required:
 		if not _available(node):
 			return _reject("Binding unavailable")
-	if not dialogue.reserve_for_cutscene(self, _ui.bar_height):
+	if not dialogue.reserve_for_cutscene(self):
 		return _reject("Dialogue unavailable")
 
 	last_error = ""
@@ -96,11 +99,15 @@ func start_cutscene(data: CutsceneData) -> bool:
 	_phase = Phase.ENTER
 	_player = dialogue.player
 	_detector = dialogue.detector
-	_movement_before = _player.is_movement_enabled()
-	_interaction_before = _detector.is_interaction_enabled()
+	_movement_before = dialogue.prior_movement_enabled()
+	_interaction_before = dialogue.prior_interaction_enabled()
 	for node in scene.required:
 		node.tree_exiting.connect(_lost_dependency)
 	dialogue.dialogue_finished.connect(_dialogue_done)
+	# Publish ENTER and watch dependencies before invoking any close listeners.
+	dialogue.begin_cutscene(self, _ui.bar_height)
+	if _scene != scene:
+		return false
 	_ui.begin(data.steps[0].actions[0].kind == K.FADE_IN)
 	_player.set_movement_enabled(false)
 	_detector.set_interaction_enabled(false)
@@ -253,12 +260,13 @@ func _close(reason: String) -> void:
 		if job.movement != null:
 			job.movement.stop()
 	_jobs.clear()
-	if is_instance_valid(dialogue):
-		if dialogue.dialogue_finished.is_connected(_dialogue_done):
-			dialogue.dialogue_finished.disconnect(_dialogue_done)
-		dialogue.release_cutscene(self)
+	if is_instance_valid(dialogue) and dialogue.dialogue_finished.is_connected(_dialogue_done):
+		dialogue.dialogue_finished.disconnect(_dialogue_done)
 	if is_instance_valid(_ui):
 		_ui.restore()
+	if is_instance_valid(dialogue):
+		dialogue.release_cutscene(self)
+	# CLEANUP still blocks inventory until both flags are restored.
 	if is_instance_valid(_player):
 		_player.set_movement_enabled(_movement_before)
 	if is_instance_valid(_detector):

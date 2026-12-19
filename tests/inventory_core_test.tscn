@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/inventory_core_test.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://scenes/components/inventory_component.tscn" id="2_inventory"]
+
+[node name="InventoryCoreTest" type="Node"]
+script = ExtResource("1_test")
+
+[node name="Inventory" parent="." instance=ExtResource("2_inventory")]
+
+[node name="OtherInventory" parent="." instance=ExtResource("2_inventory")]
