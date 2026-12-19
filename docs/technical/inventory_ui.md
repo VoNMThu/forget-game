@@ -7,13 +7,13 @@ Instance InventoryComponent and InventoryController in the same scene. Set Inven
 - open_inventory() -> bool returns false on missing dependencies, a busy modal or duplicate open. close_inventory() and toggle_inventory() return void. is_inventory_open() -> bool reports the current state.
 - get_selected_item() -> ItemData returns the remembered definition even while closed, or null for no selection. select_previous() and select_next() wrap while open. They do nothing with fewer than two items.
 - inventory_opened() and inventory_closed() fire once per completed transition. selection_changed(item: ItemData) fires when the selected ID changes, including while closed. It passes null when selection becomes empty. Query current selection after connecting if inventory was already populated.
-- inspect_requested(item: ItemData) and use_requested(item: ItemData) require the corresponding capability and a selection. Inspection is handled by InventoryController. A scene can bind one ItemUseController to process use requests. See [Inspection and contextual use](item_use.md).
+- inspect_requested(item: ItemData) and use_requested(item: ItemData) require the corresponding capability and a selection. A non-usable selection emits use_unavailable(item) for feedback only. InventoryController handles inspection. A scene can bind one ItemUseController to process use requests. See [Inspection and contextual use](item_use.md).
 
 InventoryComponent is the only owner. Its inventory_changed signal refreshes selection by stable ID. If the ID disappears, use the former index or wrap to the first item. The UI reuses seven slots starting at a sliding index. Missing icons display numbered diamonds.
 
 ## Input and compatibility
 
-Tab toggles. A/D or Left/Right arrows navigate. E toggles inspection. W/S scroll while inspecting. Navigation refreshes inspection from the top. Selecting a non-inspectable item or removing the inspected item closes the panel. Use remains blocked while inspecting. Space requests use. Only key-down events without echo trigger actions. E release reaches the detector to clear its held-key guard. Mouse controls are disabled.
+Tab toggles. A/D or Left/Right arrows navigate. E toggles inspection. W/S scroll while inspecting. Navigation refreshes inspection from the top. Selecting a non-inspectable item or removing the inspected item closes the panel. Space requests use in either panel. An unsupported item triggers use_unavailable for feedback only. Failed attempts resume the same panel. Only key-down events without echo trigger actions. E release reaches the detector to clear its held-key guard. Mouse controls are disabled.
 
 Priority is cutscene > standalone dialogue > inventory > gameplay. DialogueController holds a scene-local inventory close callback and the two original flags. An accepted higher-priority request reserves first, inherits the flags and detaches the callback before closing inventory. Only a normal inventory close restores the flags. Rejected starts leave the inventory untouched. Share the same DialogueController across all three systems.
 

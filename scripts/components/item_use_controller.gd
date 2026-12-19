@@ -17,6 +17,8 @@ func _ready() -> void:
 	set_physics_process(false)
 	if is_instance_valid(bag):
 		bag.use_requested.connect(_request)
+		bag.use_unavailable.connect(_request)
+		bag.selection_changed.connect(_selection_changed)
 		bag.inventory_closed.connect(_cancel)
 
 
@@ -25,9 +27,19 @@ func _exit_tree() -> void:
 	if is_instance_valid(bag):
 		if bag.use_requested.is_connected(_request):
 			bag.use_requested.disconnect(_request)
+		if bag.use_unavailable.is_connected(_request):
+			bag.use_unavailable.disconnect(_request)
+		if bag.selection_changed.is_connected(_selection_changed):
+			bag.selection_changed.disconnect(_selection_changed)
 		if bag.inventory_closed.is_connected(_cancel):
 			bag.inventory_closed.disconnect(_cancel)
 	request_ready()
+
+
+func _selection_changed(_item: ItemData) -> void:
+	# Returning to the original slot must not revive a queued Space press.
+	if _pending != null:
+		_cancel()
 
 
 func _cancel() -> void:
@@ -37,7 +49,7 @@ func _cancel() -> void:
 
 
 func _request(item: ItemData) -> void:
-	if _executing or _pending != null or not bag.can_use_selected(item):
+	if _executing or _pending != null or not bag.can_attempt_selected(item):
 		return
 	_pending = item
 	set_physics_process(true)
@@ -49,14 +61,17 @@ func _physics_process(_delta: float) -> void:
 	if not _ready_for_use(item):
 		return
 	_executing = true
-	_resolve(item)
+	if item.can_use:
+		_resolve(item)
+	else:
+		_fail(item, null)
 	_executing = false
 
 
 func _ready_for_use(item: ItemData) -> bool:
 	if not is_inside_tree() or is_queued_for_deletion() or not is_instance_valid(bag):
 		return false
-	return not bag.is_queued_for_deletion() and bag.can_use_selected(item)
+	return not bag.is_queued_for_deletion() and bag.can_attempt_selected(item)
 
 
 func _eligible(node: Node) -> bool:

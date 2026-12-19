@@ -13,6 +13,12 @@
 [ext_resource type="Resource" path="res://data/dialogue/test/use_failure.tres" id="failure"]
 [ext_resource type="Resource" path="res://data/dialogue/test/use_rejected.tres" id="rejection"]
 
+[ext_resource type="Resource" path="res://data/dialogue/test/door_locked.tres" id="door_locked"]
+[ext_resource type="Resource" path="res://data/dialogue/test/door_open.tres" id="door_open"]
+[ext_resource type="Resource" path="res://data/dialogue/test/lamp_hint.tres" id="lamp_hint"]
+[ext_resource type="Resource" path="res://data/dialogue/test/lamp_used.tres" id="lamp_used"]
+[ext_resource type="Resource" path="res://data/dialogue/test/reject_hint.tres" id="reject_hint"]
+
 [sub_resource type="RectangleShape2D" id="Barrier"]
 size = Vector2(130, 10)
 
@@ -48,10 +54,13 @@ color = Color(0.807843, 0.396078, 0.541176, 1)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Door"]
 shape = SubResource("Station")
 
-[node name="Target" parent="Door" node_paths=PackedStringArray("obstruction_body") instance=ExtResource("4")]
+[node name="Target" parent="Door" node_paths=PackedStringArray("obstruction_body", "dialogue") instance=ExtResource("4")]
 position = Vector2(0, 24)
 prompt_offset = Vector2(0, -56)
 interaction_id = &"door"
+dialogue = NodePath("../../DialogueController")
+before_use = ExtResource("door_locked")
+after_use = ExtResource("door_open")
 obstruction_body = NodePath("..")
 accepted_ids = Array[StringName]([&"test_key"])
 one_time = true
@@ -67,10 +76,13 @@ color = Color(0.619608, 0.72549, 0.807843, 1)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Lamp"]
 shape = SubResource("Station")
 
-[node name="Target" parent="Lamp" node_paths=PackedStringArray("obstruction_body") instance=ExtResource("4")]
+[node name="Target" parent="Lamp" node_paths=PackedStringArray("obstruction_body", "dialogue") instance=ExtResource("4")]
 position = Vector2(0, 24)
 prompt_offset = Vector2(0, -56)
 interaction_id = &"lamp"
+dialogue = NodePath("../../DialogueController")
+before_use = ExtResource("lamp_hint")
+after_use = ExtResource("lamp_used")
 obstruction_body = NodePath("..")
 accepted_ids = Array[StringName]([&"test_reusable_item"])
 one_time = false
@@ -86,10 +98,13 @@ color = Color(0.278431, 0.403922, 0.552941, 1)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Reject"]
 shape = SubResource("Station")
 
-[node name="Target" parent="Reject" node_paths=PackedStringArray("obstruction_body") instance=ExtResource("4")]
+[node name="Target" parent="Reject" node_paths=PackedStringArray("obstruction_body", "dialogue") instance=ExtResource("4")]
 position = Vector2(0, 24)
 prompt_offset = Vector2(0, -56)
 interaction_id = &"reject"
+dialogue = NodePath("../../DialogueController")
+before_use = ExtResource("reject_hint")
+after_use = ExtResource("reject_hint")
 obstruction_body = NodePath("..")
 accepted_ids = Array[StringName]([])
 one_time = false
@@ -105,9 +120,12 @@ color = Color(0.062745, 0.094118, 0.180392, 1)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Barrier"]
 shape = SubResource("Barrier")
 
-[node name="Behind" parent="." instance=ExtResource("4")]
+[node name="Behind" parent="." node_paths=PackedStringArray("dialogue") instance=ExtResource("4")]
 position = Vector2(850, 320)
 interaction_id = &"behind"
+dialogue = NodePath("../DialogueController")
+before_use = ExtResource("lamp_hint")
+after_use = ExtResource("lamp_used")
 one_time = false
 accepted_ids = Array[StringName]([&"test_reusable_item"])
 

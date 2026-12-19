@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Message"]
 script = ExtResource("line")
 speaker_id = &"description"
-text = "Không thể dùng vật này ở đây."
+text = "Không thể dùng vật phẩm này ở đây."
 
 [resource]
 script = ExtResource("data")

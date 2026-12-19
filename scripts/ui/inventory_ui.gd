@@ -49,8 +49,6 @@ func render(items: Array[ItemData], index: int) -> void:
 
 func _update_hints(selected: ItemData, count: int) -> void:
 	_navigate.modulate.a = 1.0 if count > 1 else DISABLED_ALPHA
-	if is_inspecting():
-		return
 	_inspect.modulate.a = 1.0 if selected != null and selected.can_inspect else DISABLED_ALPHA
 	_use.modulate.a = 1.0 if selected != null and selected.can_use else DISABLED_ALPHA
 
@@ -61,13 +59,11 @@ func is_inspecting() -> bool:
 
 func show_inspection(item: ItemData) -> void:
 	_inspection.present(item)
-	_use.hide()
 	_inspect.text = "[E] Đóng xem"
 
 
 func close_inspection() -> void:
 	_inspection.dismiss()
-	_use.show()
 	_inspect.text = "[E] Xem"
 
 

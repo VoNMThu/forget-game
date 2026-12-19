@@ -7,6 +7,7 @@ signal inventory_closed()
 signal selection_changed(item: ItemData)
 signal inspect_requested(item: ItemData)
 signal use_requested(item: ItemData)
+signal use_unavailable(item: ItemData)
 
 const PlayerScript = preload("res://scenes/characters/player.gd")
 const Detector = preload("res://scripts/components/interaction_detector.gd")
@@ -62,18 +63,22 @@ func _inspect(item: ItemData) -> void:
 
 
 func can_use_selected(item: ItemData) -> bool:
-	if not is_inventory_open() or _transitioning or is_inspecting() or _pending_tab >= 0:
+	return item != null and item.can_use and can_attempt_selected(item)
+
+
+func can_attempt_selected(item: ItemData) -> bool:
+	if not is_inventory_open() or _transitioning or _pending_tab >= 0:
 		return false
 	for dependency in _watched:
 		if not is_instance_valid(dependency) or not dependency.is_inside_tree() or dependency.is_queued_for_deletion():
 			return false
 	if cutscene.is_cutscene_active() or not dialogue.owns_inventory(close_inventory):
 		return false
-	return item != null and item.can_use and item == get_selected_item()
+	return item != null and item == get_selected_item()
 
 
 func show_use_failure(data: DialogueData) -> bool:
-	if not is_inventory_open() or is_inspecting() or data == null or not data.is_valid():
+	if not is_inventory_open() or data == null or not data.is_valid():
 		return false
 	_pending_tab = -1
 	set_process(false)
@@ -288,9 +293,8 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if event.is_echo() or not event.is_pressed():
 		return
-	if is_inspecting() and not (previous or following):
-		if inspect:
-			_ui.close_inspection()
+	if is_inspecting() and inspect:
+		_ui.close_inspection()
 		return
 	if previous:
 		select_previous()
@@ -302,5 +306,8 @@ func _input(event: InputEvent) -> void:
 			return
 		if inspect and item.can_inspect:
 			inspect_requested.emit(item)
-		elif use_item and item.can_use:
-			use_requested.emit(item)
+		elif use_item:
+			if item.can_use:
+				use_requested.emit(item)
+			else:
+				use_unavailable.emit(item)

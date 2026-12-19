@@ -40,7 +40,9 @@ The Input Map action `interact` is bound to physical **E**. Input is handled aft
 | Detector | `try_interact()` | Queues one attempt for the next physics tick if enabled. |
 | Detector | `target_changed(previous_target, current_target)` | Emits when selection changes. Either argument may be `null`. |
 
-Scene-local dialogue or inventory code can later connect to an object's `interacted(interactor)` signal, check its own availability rules, and use the detector lock during modal UI. The generic components contain no storyline, item, or unlock logic.
+ItemPickup and ItemUseTarget use the existing interacted(interactor) signal. With a configured DialogueController, E shows before_use until the first successful use and after_use thereafter. A one-time target with after_use can still respond to E while enabled. It no longer accepts another item use.
+
+During inventory use, ItemUseController calls query_target(filter) on the physics tick. The query does not enable world interaction, display a prompt or trigger E. Filter by availability first, then check the nearest clear target's compatibility. See [Contextual use](item_use.md).
 
 ## Classroom and manual check
 

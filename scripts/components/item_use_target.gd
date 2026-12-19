@@ -6,11 +6,25 @@ enum Consumption { ITEM_DEFAULT, ALWAYS, NEVER }
 @export var accepted_ids: Array[StringName] = []
 @export var one_time := true
 @export var consumption: Consumption = Consumption.ITEM_DEFAULT
+@export var dialogue: DialogueController
+@export var before_use: DialogueData
+@export var after_use: DialogueData
 @export var success_feedback: DialogueData
 @export var rejection_feedback: DialogueData
 
 var _used := false
 var _last_execution := -1
+
+
+func _ready() -> void:
+	super._ready()
+	interacted.connect(_on_interacted)
+
+
+func _on_interacted(_interactor: Node2D) -> void:
+	var message := after_use if _used else before_use
+	if message != null and is_instance_valid(dialogue):
+		dialogue.start_dialogue(message)
 
 
 func is_available() -> bool:
@@ -42,4 +56,6 @@ func commit_use() -> bool:
 
 
 func can_interact(interactor: Node2D) -> bool:
-	return is_available() and super.can_interact(interactor)
+	# A completed one-shot target can still describe its state on E.
+	var can_describe := _used and after_use != null and is_instance_valid(dialogue)
+	return (is_available() or can_describe) and super.can_interact(interactor)
