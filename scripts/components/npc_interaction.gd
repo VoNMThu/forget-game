@@ -7,6 +7,8 @@ var data: DialogueData
 var coordinator: SceneProgressionCoordinator
 var event_id: StringName
 var flag: StringName
+## Setup-only reachability checks without a dialogue resource.
+var debug_probe := false
 
 @onready var _npc: NPCController = get_parent().get_parent() as NPCController
 
@@ -29,7 +31,9 @@ func get_prompt_position() -> Vector2:
 func can_interact(interactor: Node2D) -> bool:
 	if not super.can_interact(interactor) or _active or not is_instance_valid(_npc) or not _npc.is_node_ready():
 		return false
-	if _npc.is_queued_for_deletion() or ScriptedActorMovement.busy(_npc) or data == null:
+	if _npc.is_queued_for_deletion() or ScriptedActorMovement.busy(_npc):
+		return false
+	if data == null and not (OS.is_debug_build() and debug_probe):
 		return false
 	if not is_instance_valid(dialogue) or not dialogue.is_inside_tree() or dialogue.is_queued_for_deletion():
 		return false
@@ -41,7 +45,7 @@ func can_interact(interactor: Node2D) -> bool:
 
 
 func _talk(player: Node2D) -> void:
-	if not can_interact(player) or not is_instance_valid(dialogue.detector):
+	if data == null or not can_interact(player) or not is_instance_valid(dialogue.detector):
 		return
 	if not dialogue.detector.is_interaction_enabled() or dialogue.detector.get_current_target() != self:
 		return

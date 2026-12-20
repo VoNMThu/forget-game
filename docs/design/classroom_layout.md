@@ -46,9 +46,12 @@ Classroom (Node2D)
     TeacherDesk, Bookshelf
     StudentDesk01 ... StudentDesk16 (instances of student_desk.tscn)
     MainDoor
-    Player (existing CharacterBody2D)
+    Player, NPCB (reusable CharacterBody2D instances)
   Markers
   CameraController (existing Camera2D)
+  DialogueController, CutsceneController
+  Inventory, InventoryController, Grants, ItemUse
+  State, Events, Coordinator
 ```
 
 Each student desk instance is a Y-sorted Node2D with independent `Desk` and `Chair` StaticBody2D children. Both have a `Visual` subtree and a `CollisionShape2D`. `SeatPoint` and `StandPoint` are siblings of the bodies. Teacher desk and bookshelf scenes each have one StaticBody2D with the same visual/collision separation.
@@ -61,29 +64,34 @@ Y-sorting is enabled on `WorldObjects` and on each student desk assembly so the 
 
 The palette uses Midnight Navy for walls and outlines, Deep Blue for furniture structure, Muted Blue for the floor, Pale Blue for surfaces, and small pink accents for the poster and door handle. To replace a greybox visual, replace the polygons inside the corresponding `Visual` node with sprites and align the intended contact line to the body's origin. Keep the body, shape, marker nodes, and stable instance names in place. Recheck sprite coverage and footprint clearance after any art changes.
 
-## Markers in the current greybox
-
-The coordinates below describe the existing scene. Its spawn and A/B marker names still reflect the superseded assignment. Align these markers with the approved plan above during future classroom integration.
+## Markers and initial setup
 
 | Marker | World position | Purpose |
 | --- | --- | --- |
-| PlayerSpawn | (184, 637) | Initial playable position, at the legacy A stand marker |
-| ASeatPoint | (256, 637) | SeatPoint of StudentDesk13 |
-| AStandPoint | (184, 637) | StandPoint of StudentDesk13, west of the chair |
-| BSeatPoint | (1024, 525) | SeatPoint of StudentDesk12 |
-| BStandPoint | (952, 525) | StandPoint of StudentDesk12, west of the chair |
-| DeskAInteractionPoint | (188, 595) | Reachable point left of Desk 13 |
-| PaperInteractionPoint | (640, 510) | Provisional folded-paper location in the central aisle |
-| DoorInteractionPoint | (1208, 160) | Approach to the closed door from inside |
-| NPCBApproachPoint | (344, 620) | Provisional destination near Desk 13 |
+| PlayerSpawn | (952, 525) | Safe standing start for setup |
+| ASeatPoint | (1024, 525) | Desk 12 chair anchor |
+| AStandPoint | (952, 525) | Desk 12 west aisle |
+| BSeatPoint | (256, 637) | Desk 13 chair anchor |
+| BStandPoint | (184, 637) | Desk 13 west aisle |
+| DeskAInteractionPoint | (956, 483) | Desk 12 primary target |
+| PaperInteractionPoint | (640, 510) | Provisional folded-paper point |
+| DoorInteractionPoint | (1208, 160) | Approach inside the room |
+| NPCBApproachPoint | (344, 620) | Existing provisional point only, no route |
 
-The seat markers intentionally sit within the chair silhouettes. Use the stand markers for collision-safe character placement. The paper marker and B's approach destination are greybox placeholders. Final placement, approach path, interaction ranges, and related story behavior remain TBD. The scene contains only spatial markers for these features.
+Seat anchors deliberately coincide with chairs. Never spawn a walking actor at either anchor. NPC B starts standing at BStandPoint with provisional UP facing. The first physics tick calls try_sit on Desk 13. A blocked transfer reports a setup error. Player A currently has no posture or validated seat transfer API. TASK-0013.2 must supply safe seated presentation and standing before enabling the official awakening. Preserve the original Player controller.
 
-## Verification
+## Scene-local ownership
 
-Godot 4.8 headless loaded Classroom, Prototype Room, and Main Scene. Automated physics checks covered all eight movement directions, all perimeter segments and the closed door, student desk and chair collision, teacher desk, bookshelf, and safe spawn. Using the actual Player circle, shape queries sampled the intended routes at intervals of at most 4 units and confirmed access to the stand and interaction markers. Tests also checked desk counts and numbering, alignment of A/B markers, same-Z nested sorting configuration, and full-room stationary camera framing.
+`scenes/levels/classroom.gd` coordinates setup on the existing root. It validates local bindings and anchor alignment, initializes State from `data/progression/scene_001/scene_001.tres` and registers Events with no story events. Coordinator shares the same dialogue and cutscene nodes as InventoryController and Grants. Player already owns the detector and prompt. NPC B owns Talk and its movement driver. See [Scene 001](../story/scene_001.md) for approved narrative behavior.
 
+The only edges are OPENING → EXPLORATION → CLOSING → COMPLETED. Initial state is OPENING. All five flags start false. No automatic transitions, grants or story actions run. The key_acquired flag is historical. Paper never gates completion. Vase, special desk, paper content and the closing route remain unassigned.
 
-A Compatibility framebuffer check compared rendered pixels with the Player above and below both furniture pivots. It confirmed that the student desk and chair independently occlude the Player from behind and let the Player render in front.
+## Manual verification for TASK-0013.1
 
-For interactive review, open Classroom with F6, walk between the rows and around the furniture, and try the right-wall door. At desk 01, move above and then below the desk and chair pivots while the silhouettes overlap. Use Debug > Visible Collision Shapes to compare the footprints with the artwork. Manual editor and keyboard playtesting is still pending.
+1. Run `res://scenes/levels/classroom.tscn` directly with F6 in a debug build. Development Preview and Debug Log Interactions are enabled on the classroom root. Expect OPENING, five false flags, 27 targets and seated=true in Output. Check the Remote tree for one set of controllers and a single stationary NPC B.
+2. Confirm the full 1280 × 720 room stays fixed. Count four rows of four desks and four windows. Walk with WASD or arrows. Check all aisles, walls, both sides of furniture, the closed door and B. Toggle Visible Collision Shapes. Check separate desk/chair sorting above and below their pivots.
+3. Verify the nine markers above. Approach B from below. Use E at all [prepared targets](../technical/interaction_system.md). Check one prompt and matching ID, distance and obstruction. No conversation, acquisition or state change is expected. Tab shows an empty bag and locks movement and world E. Close it to resume.
+4. Restart F6 and verify fresh defaults. Disable Development Preview for the setup hold. Movement, world E and Tab remain unavailable. F5 still starts `res://main.tscn` and only checks project startup.
+5. During TASK-0013.2 remove the temporary preview and probe assignments and replace the setup hold with the opening director's reservation. Do not carry disabled input flags into a cutscene that must restore exploration. No skip action exists.
+
+Earlier greybox verification predates the current actor placement. Repeat F6 collision and Y-sort checks before accepting this revision.

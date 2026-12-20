@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="SceneProgressionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/scene_progression_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/resources/scene_state_transition.gd" id="2_transition"]
+[ext_resource type="Script" path="res://scripts/resources/scene_flag_definition.gd" id="3_flag"]
+
+[sub_resource type="Resource" id="Edge0"]
+script = ExtResource("2_transition")
+from_state = &"OPENING"
+to_state = &"EXPLORATION"
+
+[sub_resource type="Resource" id="Edge1"]
+script = ExtResource("2_transition")
+from_state = &"EXPLORATION"
+to_state = &"CLOSING"
+
+[sub_resource type="Resource" id="Edge2"]
+script = ExtResource("2_transition")
+from_state = &"CLOSING"
+to_state = &"COMPLETED"
+
+[sub_resource type="Resource" id="door_checked"]
+script = ExtResource("3_flag")
+flag_id = &"door_checked"
+default_value = false
+
+[sub_resource type="Resource" id="key_revealed"]
+script = ExtResource("3_flag")
+flag_id = &"key_revealed"
+default_value = false
+
+[sub_resource type="Resource" id="key_acquired"]
+script = ExtResource("3_flag")
+flag_id = &"key_acquired"
+default_value = false
+
+[sub_resource type="Resource" id="door_unlocked"]
+script = ExtResource("3_flag")
+flag_id = &"door_unlocked"
+default_value = false
+
+[sub_resource type="Resource" id="paper_acquired"]
+script = ExtResource("3_flag")
+flag_id = &"paper_acquired"
+default_value = false
+
+[resource]
+script = ExtResource("1_data")
+scene_id = &"scene_001"
+state_ids = Array[StringName]([&"OPENING", &"EXPLORATION", &"CLOSING", &"COMPLETED"])
+initial_state_id = &"OPENING"
+transitions = Array[ExtResource("2_transition")]([SubResource("Edge0"), SubResource("Edge1"), SubResource("Edge2")])
+flags = Array[ExtResource("3_flag")]([SubResource("door_checked"), SubResource("key_revealed"), SubResource("key_acquired"), SubResource("door_unlocked"), SubResource("paper_acquired")])

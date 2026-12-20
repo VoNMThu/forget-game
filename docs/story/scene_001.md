@@ -1,6 +1,6 @@
 # Scene 001: Prologue — Awakening
 
-Status: Revised design specification. Dialogue and player-facing text remain in Vietnamese; functional descriptions are in English. Approved rules below supersede earlier drafts.
+Status: Approved Scene 001 design for full placeholder integration, including mandatory and optional content. The current setup milestone prepares the room only. Narrative playback and item grants are pending. Dialogue remains in Vietnamese.
 
 ## 1. Overview
 
@@ -8,7 +8,8 @@ Player A starts at Desk 12 (row 3, column 4). This desk is the classroom key sou
 
 - Scene order: 1 (opening)
 - Target playtime: 6–7 minutes (subject to playtesting)
-- Location: Classroom 11O9
+- Location: Classroom 11O9 (letter O)
+- Camera: FIXED, centered at (640, 360), zoom (1, 1), 1280 × 720 room and reference viewport. No follow target.
 - Puzzle: None; scripted key-search progression
 - Player choices: Dialogue and optional item inspection
 - Interactions: Environment, items and NPC B
@@ -24,9 +25,14 @@ Player A starts at Desk 12 (row 3, column 4). This desk is the classroom key sou
 | E | Interact with an available target |
 | Space | If text is still revealing, reveal the entire current line. Otherwise advance to the next dialogue line or segment. Do not skip the entire conversation. |
 | Tab | Toggle inventory |
-| Mouse | Select an inventory item and its Use action |
+| A/D or Left/Right | Select an item in Inventory or Inspect |
+| E in Inventory | Toggle Inspect for a readable item |
+| W/S or Up/Down in Inspect | Scroll the text |
+| Space in Inventory or Inspect | Request use of the selected item |
 
-Movement is locked while inventory is open and during the opening scripted sequence. Restore movement when the relevant blocking state ends; closing inventory must not override a cutscene lock.
+Inventory is keyboard-only. Tab closes Inspect with the bag. Inventory is unavailable during Dialogue and Cutscene, including preparation and cleanup. Priority is Cutscene > Dialogue > Inventory including Inspect > gameplay. Movement and world interaction are locked by the owning modal. Transfer their prior states independently and restore them only after the final owner releases control. Held or queued keys cannot advance the next presentation. Cutscenes cannot be skipped.
+
+Interaction and contextual use share the 48-world-unit range and clear line-of-sight checks. Select the nearest eligible target before testing item compatibility. A rejected use must not redirect to a farther target.
 
 ## 3. Progression
 
@@ -35,11 +41,11 @@ Movement is locked while inventory is open and during the opening scripted seque
 3. Inspect the locked main door and complete the mandatory key conversation with B.
 4. Enable key acquisition at A's desk only after that conversation finishes.
 5. Acquire the classroom key and return to the door.
-6. Open inventory, select the key, and select Use. Unlock the door and play the closing sequence.
+6. Open inventory, select the key, and press Space. Unlock the door and play the closing sequence.
 
 ## 4. Opening and awakening
 
-Display a black screen with the opening quote:
+Display the opening quote on black using the existing fullscreen SHOW_TEXT cutscene action. A fresh Space advances it.
 
 > Có những tội lỗi không được gây ra bằng hành động…
 
@@ -85,7 +91,7 @@ A stands up. Enable player movement.
 
 ### Direct interaction with NPC B
 
-Approved dialogue content (selection and sequencing are TBD):
+Play one of the following conversations per direct interaction, in listed order. After the third, return to the first. For an accepted ordinary interaction B faces A once, then restores the direction captured immediately before the interaction when that dialogue ends. Rejection or interruption restores it only while the session still owns the turn. Explicit cutscene facing and movement take precedence. Cutscene dialogue has no automatic restoration.
 
 - **B:** “Cậu hỏi đây là đâu à? Lớp học của chúng ta mà?”
 - **B:** “Tại sao lại ở đây? Tớ cũng ko biết”
@@ -93,7 +99,7 @@ Approved dialogue content (selection and sequencing are TBD):
 
 ### Optional paper item
 
-Place a folded paper clearly visible in a walkable aisle.
+Place a folded paper clearly visible in a walkable aisle. After collection, the paper can be reread through Inventory Inspect. It is optional throughout and never gates completion.
 
 Initial inspection: “Trang giấy bị gấp cẩu thả”
 
@@ -125,11 +131,11 @@ Trigger the mandatory conversation when the player inspects the locked door duri
 - **B:** “Thử tìm lại xem.”
 - **B:** “Cậu là lớp trưởng mà. Có khi cậu cất đâu đó.”
 
-After the conversation finishes, enable key acquisition and return control to the player.
+After the conversation finishes, enable key acquisition and return control to the player. Repeated inspection while the door is still locked displays “Cửa bị khóa.” without repeating the mandatory conversation.
 
 ### Other desks during key search
 
-Play the following dialogue on repeated interactions with other desks during the key-search phase. It is not a one-time event.
+During key search the following repeatable dialogue takes precedence over individual descriptions for all other student desks, including special desks. Desk 12 remains the key source.
 
 - **B:** “Không sao, ở đây thêm chút cũng chẳng mất gì mà...”
 - **B:** “Bên ngoài có khi rất nguy hiểm đấy.”
@@ -143,11 +149,15 @@ After the conversation finishes, interacting with A's desk grants the classroom 
 - **A:** “Có rồi!”
 - **B:** “…”
 
+After key acquisition, inspecting Desk 12 displays “Một chiếc bàn học bình thường”. Never grant the key twice.
+
 ## 7. Unlocking the door and closing sequence
 
 A returns to the main door. The required unlock flow is Inventory → Key → Use. Direct door interaction must not unlock the door or substitute a dialogue choice for inventory use.
 
-On successful key use:
+Failed key use displays dialogue. Keep the item and selection, then restore the suspended Inventory or Inspect panel only if it still owns the session and no higher modal has taken over.
+
+On successful key use, keep the classroom key in Inventory. Acquisition history remains independent of current item ownership.
 
 1. Play the key-in-lock sound and open the door.
 2. Play a subtle echo suggesting an empty space beyond.
@@ -157,14 +167,14 @@ On successful key use:
 - **B:** “…Chúng ta không biết ngoài đó có gì đâu.”
 - **A:** “…Nhưng cũng không thể cứ ở đây mãi.”
 
-The transition after the final line is TBD pending Scene 2.
+After the final line, fade to black and remain black until the future Scene 002 transition is implemented.
 
 ## 8. Technical requirements
 
 - Godot 4 / GDScript; eight-direction movement, four-direction animation.
 - Support external movement locking for scripted sequences and inventory.
 - Use scene-local progression state to gate key acquisition and track item collection and door state. This is not a persistent narrative choice flag.
-- Prevent duplicate item acquisition (proposed implementation safeguard).
+- Prevent duplicate item acquisition.
 - No save system, gallery, persistent choice flags or Story Rewind implementation in this scene.
 - Separate dialogue content from reusable systems.
 - Do not implement unresolved requirements without owner approval.
@@ -194,14 +204,9 @@ Original spatial reference (not final art):
 
 ## 11. Remaining decisions (TBD)
 
-- Exact item-use range and feedback when using the key away from the door; whether the key is consumed.
-- Repeat inspection behavior for the main door and A's desk after acquisition; exact precedence between special desk dialogue and repeated key-search dialogue.
-- Whether collected paper can be reread in inventory.
-- Inventory availability during cutscenes/dialogue; movement lock ownership details.
-- Opening quote duration, pauses, memory imagery and cutscene skip rules.
-- Exact vase and paper positions; final classroom layout and camera framing.
-- B's approach path and transition after closing dialogue.
-- Confirm whether classroom identifier 11O9 uses letter O or digit zero.
+- Opening pauses, memory imagery, audiovisual timing and final presentation.
+- Exact flower vase, associated desk and paper positions. Final art and layout refinements require approval.
+- B's approach path and the future Scene 002 transition beyond the black hold.
 - Validate target playtime through playtesting.
 
 ## 12. Acceptance checks
@@ -214,3 +219,7 @@ Original spatial reference (not final art):
 - Inventory locks movement while open.
 - Door unlock requires Inventory → Key → Use.
 - All approved Vietnamese dialogue remains intact.
+- Failed key use preserves ownership. Successful unlock keeps the key.
+- The three direct conversations wrap in order. Ordinary dialogue restores B's prior facing.
+- The optional paper remains readable in Inspect. Completion never requires the paper.
+- The closing fade holds on black.

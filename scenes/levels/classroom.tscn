@@ -14,6 +14,17 @@
 
 [ext_resource type="Script" path="res://scenes/levels/classroom.gd" id="7_classroom"]
 
+[ext_resource type="PackedScene" path="res://scenes/characters/npc.tscn" id="npc"]
+[ext_resource type="PackedScene" path="res://scenes/components/dialogue_controller.tscn" id="DialogueController"]
+[ext_resource type="PackedScene" path="res://scenes/components/cutscene_controller.tscn" id="CutsceneController"]
+[ext_resource type="PackedScene" path="res://scenes/components/inventory_component.tscn" id="Inventory"]
+[ext_resource type="PackedScene" path="res://scenes/components/inventory_controller.tscn" id="InventoryController"]
+[ext_resource type="PackedScene" path="res://scenes/components/item_grant_controller.tscn" id="Grants"]
+[ext_resource type="Script" path="res://scripts/components/item_use_controller.gd" id="ItemUse"]
+[ext_resource type="PackedScene" path="res://scenes/components/scene_progression_state.tscn" id="State"]
+[ext_resource type="PackedScene" path="res://scenes/components/progression_controller.tscn" id="Events"]
+[ext_resource type="PackedScene" path="res://scenes/components/scene_progression_coordinator.tscn" id="Coordinator"]
+
 [sub_resource type="RectangleShape2D" id="WallTopShape"]
 size = Vector2(1280, 64)
 
@@ -34,6 +45,7 @@ size = Vector2(32, 96)
 
 [node name="Classroom" type="Node2D"]
 script = ExtResource("7_classroom")
+development_preview = true
 debug_log_interactions = true
 
 [node name="Environment" type="Node2D" parent="."]
@@ -96,6 +108,11 @@ shape = SubResource("WallRightLower")
 
 [node name="Blackboard" type="Node2D" parent="Environment"]
 
+[node name="Interactable" parent="Environment/Blackboard" instance=ExtResource("6_interactable")]
+position = Vector2(640, 80)
+interaction_id = &"Blackboard"
+prompt_offset = Vector2(0, -32)
+
 [node name="Frame" type="Polygon2D" parent="Environment/Blackboard"]
 color = Color(0.062745, 0.094118, 0.180392, 1)
 polygon = PackedVector2Array(460, 5, 820, 5, 820, 58, 460, 58)
@@ -109,6 +126,11 @@ color = Color(0.619608, 0.725490, 0.807843, 1)
 polygon = PackedVector2Array(467, 49, 813, 49, 813, 54, 467, 54)
 
 [node name="Clock" type="Node2D" parent="Environment"]
+
+[node name="Interactable" parent="Environment/Clock" instance=ExtResource("6_interactable")]
+position = Vector2(886, 80)
+interaction_id = &"Clock"
+prompt_offset = Vector2(0, -32)
 
 [node name="Frame" type="Polygon2D" parent="Environment/Clock"]
 color = Color(0.062745, 0.094118, 0.180392, 1)
@@ -127,6 +149,11 @@ color = Color(0.062745, 0.094118, 0.180392, 1)
 polygon = PackedVector2Array(886, 19, 893, 19, 893, 21, 886, 21)
 
 [node name="Poster" type="Node2D" parent="Environment"]
+
+[node name="Interactable" parent="Environment/Poster" instance=ExtResource("6_interactable")]
+position = Vector2(376, 80)
+interaction_id = &"Poster"
+prompt_offset = Vector2(0, -32)
 
 [node name="Frame" type="Polygon2D" parent="Environment/Poster"]
 color = Color(0.062745, 0.094118, 0.180392, 1)
@@ -148,6 +175,11 @@ polygon = PackedVector2Array(360, 29, 381, 29, 381, 32, 360, 32)
 
 [node name="WindowLeftUpper" type="Node2D" parent="Environment/Windows"]
 
+[node name="Interactable" parent="Environment/Windows/WindowLeftUpper" instance=ExtResource("6_interactable")]
+position = Vector2(48, 301)
+interaction_id = &"WindowLeftUpper"
+prompt_offset = Vector2(0, -32)
+
 [node name="Frame" type="Polygon2D" parent="Environment/Windows/WindowLeftUpper"]
 color = Color(0.141176, 0.231373, 0.376471, 1)
 polygon = PackedVector2Array(4, 247, 28, 247, 28, 355, 4, 355)
@@ -161,6 +193,11 @@ color = Color(0.141176, 0.231373, 0.376471, 1)
 polygon = PackedVector2Array(8, 299, 24, 299, 24, 303, 8, 303)
 
 [node name="WindowLeftLower" type="Node2D" parent="Environment/Windows"]
+
+[node name="Interactable" parent="Environment/Windows/WindowLeftLower" instance=ExtResource("6_interactable")]
+position = Vector2(48, 481)
+interaction_id = &"WindowLeftLower"
+prompt_offset = Vector2(0, -32)
 
 [node name="Frame" type="Polygon2D" parent="Environment/Windows/WindowLeftLower"]
 color = Color(0.141176, 0.231373, 0.376471, 1)
@@ -176,6 +213,11 @@ polygon = PackedVector2Array(8, 479, 24, 479, 24, 483, 8, 483)
 
 [node name="WindowRightUpper" type="Node2D" parent="Environment/Windows"]
 
+[node name="Interactable" parent="Environment/Windows/WindowRightUpper" instance=ExtResource("6_interactable")]
+position = Vector2(1232, 301)
+interaction_id = &"WindowRightUpper"
+prompt_offset = Vector2(0, -32)
+
 [node name="Frame" type="Polygon2D" parent="Environment/Windows/WindowRightUpper"]
 color = Color(0.141176, 0.231373, 0.376471, 1)
 polygon = PackedVector2Array(1252, 247, 1276, 247, 1276, 355, 1252, 355)
@@ -189,6 +231,11 @@ color = Color(0.141176, 0.231373, 0.376471, 1)
 polygon = PackedVector2Array(1256, 299, 1272, 299, 1272, 303, 1256, 303)
 
 [node name="WindowRightLower" type="Node2D" parent="Environment/Windows"]
+
+[node name="Interactable" parent="Environment/Windows/WindowRightLower" instance=ExtResource("6_interactable")]
+position = Vector2(1232, 481)
+interaction_id = &"WindowRightLower"
+prompt_offset = Vector2(0, -32)
 
 [node name="Frame" type="Polygon2D" parent="Environment/Windows/WindowRightLower"]
 color = Color(0.141176, 0.231373, 0.376471, 1)
@@ -208,8 +255,20 @@ y_sort_enabled = true
 [node name="TeacherDesk" parent="WorldObjects" instance=ExtResource("2_teacher")]
 position = Vector2(640, 158)
 
+[node name="Interactable" parent="WorldObjects/TeacherDesk" node_paths=PackedStringArray("obstruction_body") instance=ExtResource("6_interactable")]
+position = Vector2(0, 16)
+interaction_id = &"TeacherDesk"
+prompt_offset = Vector2(0, -80)
+obstruction_body = NodePath("..")
+
 [node name="Bookshelf" parent="WorldObjects" instance=ExtResource("3_shelf")]
 position = Vector2(152, 145)
+
+[node name="Interactable" parent="WorldObjects/Bookshelf" node_paths=PackedStringArray("obstruction_body") instance=ExtResource("6_interactable")]
+position = Vector2(0, 16)
+interaction_id = &"Bookshelf"
+prompt_offset = Vector2(0, -80)
+obstruction_body = NodePath("..")
 
 [node name="StudentDesk01" parent="WorldObjects" instance=ExtResource("1_student")]
 position = Vector2(256, 264)
@@ -282,15 +341,15 @@ position = Vector2(1024, 488)
 
 [node name="Interactable" parent="WorldObjects/StudentDesk12" index="4"]
 interaction_id = &"StudentDesk12"
+position = Vector2(-68, -5)
+prompt_offset = Vector2(68, -49)
+approach_offsets = PackedVector2Array(16, -21, 120, -21)
 
 [node name="StudentDesk13" parent="WorldObjects" instance=ExtResource("1_student")]
 position = Vector2(256, 600)
 
 [node name="Interactable" parent="WorldObjects/StudentDesk13" index="4"]
 interaction_id = &"StudentDesk13"
-position = Vector2(-68, -5)
-prompt_offset = Vector2(68, -49)
-approach_offsets = PackedVector2Array(16, -21, 120, -21)
 
 [node name="StudentDesk14" parent="WorldObjects" instance=ExtResource("1_student")]
 position = Vector2(512, 600)
@@ -342,27 +401,31 @@ prompt_offset = Vector2(24, -52)
 obstruction_body = NodePath("..")
 
 [node name="Player" parent="WorldObjects" instance=ExtResource("4_player")]
+position = Vector2(952, 525)
+
+[node name="NPCB" parent="WorldObjects" instance=ExtResource("npc")]
 position = Vector2(184, 637)
+facing_direction = 2
 
 [node name="Markers" type="Node2D" parent="."]
 
 [node name="PlayerSpawn" type="Marker2D" parent="Markers"]
-position = Vector2(184, 637)
-
-[node name="ASeatPoint" type="Marker2D" parent="Markers"]
-position = Vector2(256, 637)
-
-[node name="AStandPoint" type="Marker2D" parent="Markers"]
-position = Vector2(184, 637)
-
-[node name="BSeatPoint" type="Marker2D" parent="Markers"]
-position = Vector2(1024, 525)
-
-[node name="BStandPoint" type="Marker2D" parent="Markers"]
 position = Vector2(952, 525)
 
+[node name="ASeatPoint" type="Marker2D" parent="Markers"]
+position = Vector2(1024, 525)
+
+[node name="AStandPoint" type="Marker2D" parent="Markers"]
+position = Vector2(952, 525)
+
+[node name="BSeatPoint" type="Marker2D" parent="Markers"]
+position = Vector2(256, 637)
+
+[node name="BStandPoint" type="Marker2D" parent="Markers"]
+position = Vector2(184, 637)
+
 [node name="DeskAInteractionPoint" type="Marker2D" parent="Markers"]
-position = Vector2(188, 595)
+position = Vector2(956, 483)
 
 [node name="PaperInteractionPoint" type="Marker2D" parent="Markers"]
 position = Vector2(640, 510)
@@ -374,8 +437,44 @@ position = Vector2(1208, 160)
 position = Vector2(344, 620)
 
 [node name="CameraController" parent="." instance=ExtResource("5_camera")]
+initial_mode = 0
+zoom = Vector2(1, 1)
 position = Vector2(640, 360)
 room_bounds = Rect2(0, 0, 1280, 720)
+
+[node name="DialogueController" parent="." node_paths=PackedStringArray("player", "detector") instance=ExtResource("DialogueController")]
+player = NodePath("../WorldObjects/Player")
+detector = NodePath("../WorldObjects/Player/InteractionDetector")
+
+[node name="CutsceneController" parent="." node_paths=PackedStringArray("dialogue", "camera") instance=ExtResource("CutsceneController")]
+dialogue = NodePath("../DialogueController")
+camera = NodePath("../CameraController")
+
+[node name="Inventory" parent="." instance=ExtResource("Inventory")]
+
+[node name="InventoryController" parent="." node_paths=PackedStringArray("inventory", "dialogue", "cutscene") instance=ExtResource("InventoryController")]
+inventory = NodePath("../Inventory")
+dialogue = NodePath("../DialogueController")
+cutscene = NodePath("../CutsceneController")
+
+[node name="Grants" parent="." node_paths=PackedStringArray("inventory", "dialogue", "cutscene") instance=ExtResource("Grants")]
+inventory = NodePath("../Inventory")
+dialogue = NodePath("../DialogueController")
+cutscene = NodePath("../CutsceneController")
+
+[node name="ItemUse" type="Node" parent="." node_paths=PackedStringArray("bag")]
+script = ExtResource("ItemUse")
+bag = NodePath("../InventoryController")
+
+[node name="State" parent="." instance=ExtResource("State")]
+
+[node name="Events" parent="." node_paths=PackedStringArray("progression") instance=ExtResource("Events")]
+progression = NodePath("../State")
+
+[node name="Coordinator" parent="." node_paths=PackedStringArray("controller", "dialogue", "cutscene") instance=ExtResource("Coordinator")]
+controller = NodePath("../Events")
+dialogue = NodePath("../DialogueController")
+cutscene = NodePath("../CutsceneController")
 
 [editable path="WorldObjects/StudentDesk01"]
 [editable path="WorldObjects/StudentDesk02"]

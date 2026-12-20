@@ -46,11 +46,11 @@ During inventory use, ItemUseController calls query_target(filter) on the physic
 
 ## Classroom and manual check
 
-The classroom enables one target on each `StudentDesk01` through `StudentDesk16` and one on `MainDoor`. Each desk assembly includes just one component, so a chair is never a separate target. The desk body may be excluded from its own ray while its chair remains a solid obstruction. Desk 13 and the door use the existing interaction marker coordinates. Other desk points sit in the walkable gap between the desk and chair. Each desk also has two local Approach Offsets for its sides, so the same target is usable from its corners. Selection measures the distance to the closest unobstructed point, including the primary origin. The greybox markers still use the old locations. The [approved layout](../design/classroom_layout.md) assigns Desk 12 to A and Desk 13 to B for future integration. The classroom camera stays FIXED.
+The classroom has 27 prepared IDs. StudentDesk01 through StudentDesk16 share the desk component with separate chair collision. Desk 12 and MainDoor match the scene markers. TeacherDesk, Blackboard, Bookshelf, Clock, Poster, WindowLeftUpper, WindowLeftLower, WindowRightUpper and WindowRightLower each have a local target. NPCB uses its existing Talk at Desk 13. The [classroom setup](../design/classroom_layout.md) retains the fixed camera. The vase and paper are deferred.
 
 Open `scenes/levels/classroom.tscn` and press F6. Walk toward a desk, check for one `[E]` prompt, press and hold E, and look for one `[Interaction] StudentDeskNN` line in Godot Output. Walk away or put furniture between the Player and the interaction point and check that the prompt disappears or moves to a clear object. Try the closed door. It should print `[Interaction] MainDoor` and stay physically closed. Press E in open space and check that Output is unchanged.
 
-The Output logger is in `scenes/levels/classroom.gd`, gated by debug builds and the classroom root's **Debug Log Interactions** toggle. Turn that toggle off or remove that scene-local handler when integrating narrative behavior.
+The Output logger in `scenes/levels/classroom.gd` requires direct debug preview and Debug Log Interactions. NPCInteraction.debug_probe lets the existing Talk emit interaction without content only in a debug build. With no DialogueData the dialogue handler returns before turning. Other scenes default to false. Remove the temporary probe and logger when the official opening takes control.
 
 ## Limitations
 
