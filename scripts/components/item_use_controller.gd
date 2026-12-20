@@ -95,6 +95,32 @@ func _resolve(item: ItemData) -> void:
 		_fail(item, result.feedback if result != null else null)
 		return
 
+	var finish := Callable()
+	if not target.meets_gate(true):
+		_fail(item, null)
+		return
+	if not target.reserve_use.is_null():
+		if not target.reserve_use.is_valid():
+			_fail(item, null)
+			return
+		var requested_id := target.interaction_id
+		var requested_session := _session
+		finish = target.reserve_use.call(target, item)
+		if not finish.is_valid():
+			_fail(item, null)
+			return
+		# Event listeners may change selection, availability or modal ownership.
+		if requested_session != _session or not _ready_for_use(item) or not is_instance_valid(target) \
+				or target.interaction_id != requested_id or not target.meets_gate(true) \
+				or detector.query_target(_eligible) != target:
+			finish.call(false)
+			_fail(item, null)
+			return
+		result = target.evaluate(item)
+		if result == null or not result.success or not _ready_for_use(item):
+			finish.call(false)
+			_fail(item, null)
+			return
 	# No callbacks between the ownership check, target commit and dictionary erase.
 	# Snapshot the ID before removal listeners can destroy the target.
 	var session := _session
@@ -102,6 +128,8 @@ func _resolve(item: ItemData) -> void:
 	var presenter := bag.dialogue
 	var feedback := result.feedback
 	if not target.commit_use():
+		if finish.is_valid():
+			finish.call(false)
 		_fail(item, null)
 		return
 	if result.consume_item:
@@ -109,6 +137,8 @@ func _resolve(item: ItemData) -> void:
 	if session == _session and is_instance_valid(bag):
 		bag.close_inventory()
 	item_used.emit(id, item, result)
+	if finish.is_valid():
+		finish.call(true)
 	if feedback != null:
 		if not is_instance_valid(presenter) or not presenter.start_dialogue(feedback):
 			feedback_unavailable.emit(item)

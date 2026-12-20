@@ -1,6 +1,7 @@
 class_name DialogueController
 extends Node
 
+signal dialogue_interrupted(dialogue_id: StringName)
 signal dialogue_started(dialogue_id: StringName)
 signal line_changed(line_index: int)
 signal choice_selected(dialogue_id: StringName, choice_id: StringName)
@@ -239,7 +240,7 @@ func _finish(result: StringName) -> void:
 	# Only this completed run may return to its suspended inventory.
 	var resume := _resume_inventory
 	_resume_inventory = Callable()
-	_abort()
+	_abort(true)
 	# Keep both notifications together. A finished listener may start another run.
 	_closing = true
 	if result != &"":
@@ -257,10 +258,11 @@ func _exit_tree() -> void:
 	_abort()
 
 
-func _abort() -> void:
+func _abort(completed: bool = false) -> void:
 	if not is_dialogue_active():
 		return
 	_closing = true
+	var aborted_id := _data.dialogue_id
 	_state = State.IDLE
 	for dependency in [player, detector, _ui]:
 		if is_instance_valid(dependency) and dependency.tree_exiting.is_connected(_abort):
@@ -283,4 +285,6 @@ func _abort() -> void:
 			player.set_movement_enabled(_movement_before)
 		if is_instance_valid(detector):
 			detector.set_interaction_enabled(_interaction_before)
+	if not completed:
+		dialogue_interrupted.emit(aborted_id)
 	_closing = false

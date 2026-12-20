@@ -12,6 +12,8 @@ enum Consumption { ITEM_DEFAULT, ALWAYS, NEVER }
 @export var success_feedback: DialogueData
 @export var rejection_feedback: DialogueData
 
+## Optional precommit check supplied by the owning scene.
+var reserve_use: Callable
 var _used := false
 var _last_execution := -1
 

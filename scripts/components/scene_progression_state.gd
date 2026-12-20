@@ -143,3 +143,27 @@ func _log(message: String) -> void:
 func _format_message(message: String) -> String:
 	var label := String(_scene_id) if _initialized else "uninitialized"
 	return "[SceneProgression:%s] %s" % [label, message]
+
+
+## One optional flag and one optional edge. Both values are visible to every listener.
+func can_apply_effect(flag: StringName, destination: StringName) -> bool:
+	return _initialized and not _notifying and (flag == &"" or has_flag(flag)) \
+		and (destination == &"" or can_transition_to(destination))
+
+
+func apply_effect(flag: StringName, value: bool, destination: StringName) -> bool:
+	if not can_apply_effect(flag, destination):
+		return false
+	var previous := _current_state
+	var changed := flag != &"" and _flags[flag] != value
+	if changed:
+		_flags[flag] = value
+	if destination != &"":
+		_current_state = destination
+	_notifying = true
+	if changed:
+		flag_changed.emit(flag, not value, value)
+	if destination != &"":
+		state_changed.emit(previous, destination)
+	_notifying = false
+	return true

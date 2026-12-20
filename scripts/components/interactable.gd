@@ -1,5 +1,8 @@
 extends Area2D
 
+## Cached for detector queries, checked again on E. A lost gate fails closed.
+var eligibility: Callable
+
 signal interacted(interactor: Node2D)
 signal availability_changed(enabled: bool)
 
@@ -29,12 +32,16 @@ func _ready() -> void:
 
 
 func interact(interactor: Node2D) -> void:
-	if can_interact(interactor):
+	if can_interact(interactor) and meets_gate(true):
 		interacted.emit(interactor)
 
 
 func can_interact(interactor: Node2D) -> bool:
-	return interaction_enabled and is_inside_tree() and not is_queued_for_deletion() and is_instance_valid(interactor)
+	return interaction_enabled and meets_gate(false) and is_inside_tree() and not is_queued_for_deletion() and is_instance_valid(interactor)
+
+
+func meets_gate(refresh: bool) -> bool:
+	return eligibility.is_null() or (eligibility.is_valid() and eligibility.call(refresh))
 
 
 func set_interaction_enabled(enabled: bool) -> void:
