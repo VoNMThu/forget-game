@@ -15,12 +15,12 @@ script = ExtResource("1_player")
 
 [node name="BodyPlaceholder" type="Polygon2D" parent="VisualRoot"]
 color = Color(0.62, 0.73, 0.81, 1)
-polygon = PackedVector2Array(-12, -48, 12, -48, 16, -40, 16, -8, 10, 0, -10, 0, -16, -8, -16, -40)
+polygon = PackedVector2Array(-10, -48, 10, -48, 10, -38, 16, -34, 16, -12, 11, -12, 11, 0, 2, 0, 2, -9, -2, -9, -2, 0, -11, 0, -11, -12, -16, -12, -16, -34, -10, -38)
 
 [node name="FacingIndicator" type="Polygon2D" parent="VisualRoot"]
 position = Vector2(0, -24)
 color = Color(0.06, 0.09, 0.18, 1)
-polygon = PackedVector2Array(-8, -6, 8, -6, 0, 10)
+polygon = PackedVector2Array(-6, -4, 6, -4, 0, 7)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("PlayerFeetShape")

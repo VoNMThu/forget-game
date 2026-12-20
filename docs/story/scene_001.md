@@ -4,6 +4,8 @@ Status: Revised design specification. Dialogue and player-facing text remain in 
 
 ## 1. Overview
 
+Player A starts at Desk 12 (row 3, column 4). This desk is the classroom key source after the required conversation. NPC B starts at Desk 13 (row 4, column 1).
+
 - Scene order: 1 (opening)
 - Target playtime: 6–7 minutes (subject to playtesting)
 - Location: Classroom 11O9
@@ -197,7 +199,7 @@ Original spatial reference (not final art):
 - Whether collected paper can be reread in inventory.
 - Inventory availability during cutscenes/dialogue; movement lock ownership details.
 - Opening quote duration, pauses, memory imagery and cutscene skip rules.
-- Exact A/B desk, vase and paper positions; final classroom layout and camera framing.
+- Exact vase and paper positions; final classroom layout and camera framing.
 - B's approach path and transition after closing dialogue.
 - Confirm whether classroom identifier 11O9 uses letter O or digit zero.
 - Validate target playtime through playtesting.

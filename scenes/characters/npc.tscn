@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/characters/npc.gd" id="1"]
+
+[sub_resource type="CircleShape2D" id="Feet"]
+radius = 10.0
+
+[node name="NPC" type="CharacterBody2D"]
+motion_mode = 1
+script = ExtResource("1")
+
+[node name="VisualRoot" type="Node2D" parent="."]
+
+[node name="Standing" type="Polygon2D" parent="VisualRoot"]
+color = Color(0.807843, 0.396078, 0.541176, 1)
+polygon = PackedVector2Array(-10, -48, 10, -48, 10, -38, 16, -34, 16, -12, 11, -12, 11, 0, 2, 0, 2, -9, -2, -9, -2, 0, -11, 0, -11, -12, -16, -12, -16, -34, -10, -38)
+
+[node name="Sitting" type="Polygon2D" parent="VisualRoot"]
+visible = false
+color = Color(0.807843, 0.396078, 0.541176, 1)
+polygon = PackedVector2Array(-10, -32, 10, -32, 10, -26, 14, -22, 14, -12, 16, -12, 16, 0, 5, 0, 5, -6, -5, -6, -5, 0, -16, 0, -16, -12, -14, -12, -14, -22, -10, -26)
+
+[node name="FacingIndicator" type="Polygon2D" parent="VisualRoot"]
+position = Vector2(0, -24)
+color = Color(0.062745, 0.094118, 0.180392, 1)
+polygon = PackedVector2Array(-6, -4, 6, -4, 0, 7)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Feet")
+
+[node name="InteractionPoint" type="Marker2D" parent="."]
+
+[node name="PromptPoint" type="Marker2D" parent="."]
+position = Vector2(0, -56)

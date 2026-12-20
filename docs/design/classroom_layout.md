@@ -16,13 +16,13 @@ The level uses the existing Player and CameraController. The camera starts in FI
    |                                                                  |
    | Window     01               02       03              04   Window |
    |            05               06       07              08          |
-   |            09               10       11              12 B        |
-   | Window     13 A             14       15              16   Window |
+   |            09               10       11              12 A        |
+   | Window     13 B             14       15              16   Window |
    |                         Rear cross-aisle                         |
    +------------------------------------------------------------------+
 ```
 
-Numbers identify `StudentDesk01` through `StudentDesk16`. Each desk has a chair directly below it. A uses desk 13 and B uses desk 12. World-space X increases rightward and Y increases downward.
+Numbers identify `StudentDesk01` through `StudentDesk16`. Each desk has a chair directly below it. Player A starts at Desk 12 (row 3, column 4), the future classroom key source. NPC B starts at Desk 13 (row 4, column 1). World-space X increases rightward and Y increases downward.
 
 | Furniture | Placement | Visual size | Collision footprint |
 | --- | --- | --- | --- |
@@ -61,19 +61,21 @@ Y-sorting is enabled on `WorldObjects` and on each student desk assembly so the 
 
 The palette uses Midnight Navy for walls and outlines, Deep Blue for furniture structure, Muted Blue for the floor, Pale Blue for surfaces, and small pink accents for the poster and door handle. To replace a greybox visual, replace the polygons inside the corresponding `Visual` node with sprites and align the intended contact line to the body's origin. Keep the body, shape, marker nodes, and stable instance names in place. Recheck sprite coverage and footprint clearance after any art changes.
 
-## Markers
+## Markers in the current greybox
+
+The coordinates below describe the existing scene. Its spawn and A/B marker names still reflect the superseded assignment. Align these markers with the approved plan above during future classroom integration.
 
 | Marker | World position | Purpose |
 | --- | --- | --- |
-| PlayerSpawn | (184, 637) | Initial playable position, at A's stand marker |
+| PlayerSpawn | (184, 637) | Initial playable position, at the legacy A stand marker |
 | ASeatPoint | (256, 637) | SeatPoint of StudentDesk13 |
 | AStandPoint | (184, 637) | StandPoint of StudentDesk13, west of the chair |
 | BSeatPoint | (1024, 525) | SeatPoint of StudentDesk12 |
 | BStandPoint | (952, 525) | StandPoint of StudentDesk12, west of the chair |
-| DeskAInteractionPoint | (188, 595) | Reachable point left of A's desk |
+| DeskAInteractionPoint | (188, 595) | Reachable point left of Desk 13 |
 | PaperInteractionPoint | (640, 510) | Provisional folded-paper location in the central aisle |
 | DoorInteractionPoint | (1208, 160) | Approach to the closed door from inside |
-| NPCBApproachPoint | (344, 620) | Provisional destination near A's desk |
+| NPCBApproachPoint | (344, 620) | Provisional destination near Desk 13 |
 
 The seat markers intentionally sit within the chair silhouettes. Use the stand markers for collision-safe character placement. The paper marker and B's approach destination are greybox placeholders. Final placement, approach path, interaction ranges, and related story behavior remain TBD. The scene contains only spatial markers for these features.
 
