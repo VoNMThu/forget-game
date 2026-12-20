@@ -3,6 +3,8 @@ extends Node2D
 const REVEAL = preload("res://data/dialogue/test/signal_reveal.tres")
 const REPEAT = preload("res://data/dialogue/test/signal_repeat.tres")
 
+@export var conflict_after_use := false
+@export var reload_on_completion := false
 @export var fail_opening := false
 @export var interrupt_first_dialogue := false
 @export var remove_coordinator_during_dialogue := false
@@ -51,9 +53,12 @@ func _ready() -> void:
 	pickup.reserve_pickup = coordinator.reserve_pickup.bind(pickup, &"test_key", &"collect", &"acquired")
 	door.reserve_use = coordinator.reserve_use.bind(&"door", &"test_key", &"unlock", &"unlocked", &"closing")
 	$Talk.interacted.connect(_talk)
+	$DialogueController.dialogue_started.connect(_check_feedback)
 	events.event_completed.connect(_completed)
 	events.event_failed.connect(_failed)
 	state.flag_changed.connect(_flag_changed)
+	if conflict_after_use:
+		$UseController.item_used.connect(_inject_conflict)
 	_start.call_deferred()
 
 
@@ -92,6 +97,9 @@ func _movie(id: StringName) -> CutsceneData:
 
 
 func _start() -> void:
+	assert(inventory.is_empty() and not pickup.is_acquired() and door.is_available())
+	assert(not events.is_event_running() and events.get_event_completion_count(&"open") == 0)
+	assert(events.get_event_status(&"unlock") == ProgressionController.Status.IDLE)
 	assert(state.is_state(&"opening") and not talk_gate.allows() and not pickup_gate.allows())
 	assert(not state.get_flag(&"revealed") and not state.get_flag(&"acquired") and not state.get_flag(&"unlocked"))
 	assert(not events.can_trigger_event(&"reveal"))
@@ -103,6 +111,8 @@ func _start() -> void:
 	$Talk.interaction_enabled = false
 	var started := coordinator.request_cutscene(&"open", _movie(&"arrival"), &"exploration")
 	assert(started and state.is_state(&"opening") and events.is_event_running())
+	assert(not $Player.is_movement_enabled() and not $Player/InteractionDetector.is_interaction_enabled())
+	assert(not $InventoryController.is_inventory_open())
 	if fail_opening:
 		# Real dependency loss after acceptance, isolated to this test instance.
 		$CameraController.queue_free()
@@ -116,6 +126,8 @@ func _talk(_actor: Node2D) -> void:
 	if not coordinator.request_dialogue(id, REPEAT if seen else REVEAL, &"" if seen else &"revealed"):
 		return
 	assert(state.get_flag(&"revealed") == seen)
+	assert(not $Player.is_movement_enabled() and not $Player/InteractionDetector.is_interaction_enabled())
+	assert(not $InventoryController.is_inventory_open())
 	if _old_result.is_valid():
 		_old_result.call(&"signal_reveal", &"")
 	for link in $DialogueController.dialogue_finished.get_connections():
@@ -163,7 +175,11 @@ func _completed(id: StringName, _token: int) -> void:
 			_close.call_deferred()
 		&"close":
 			assert(state.is_state(&"completed") and not talk_gate.allows(false))
+			assert(events.get_event_completion_count(&"unlock") == 1 and _unlock_count == 1)
+			assert(pickup_gate.allows(false) and not $Key/Interactable.can_interact($Player))
 			print("[Integration] A-D completed")
+			if reload_on_completion:
+				get_tree().reload_current_scene.call_deferred()
 
 
 func _check_reveal() -> void:
@@ -180,7 +196,39 @@ func _close() -> void:
 	assert(started and state.is_state(&"closing"))
 
 
+func _check_feedback(id: StringName) -> void:
+	if id != &"use_failure":
+		return
+	assert(state.is_state(&"exploration") and not state.get_flag(&"unlocked"))
+	assert(inventory.has_item(&"test_key") and state.get_flag(&"acquired"))
+	assert(not events.is_event_running() and events.get_event_completion_count(&"unlock") == 0)
+	assert(not $Player.is_movement_enabled() and not $Player/InteractionDetector.is_interaction_enabled())
+
+
+# Force a competing writer only after the real controller committed consumption.
+func _inject_conflict(target_id: StringName, item: ItemData, result: ItemUseResult) -> void:
+	assert(target_id == &"door" and item == pickup.item and result.success and result.consume_item)
+	assert(not inventory.has_item(item.item_id) and events.get_active_event_id() == &"unlock")
+	var moved := state.transition_to(&"closing")
+	assert(moved)
+
+
+func _check_conflict() -> void:
+	assert(not events.is_event_running() and not events.has_event_completed(&"unlock"))
+	assert(state.get_flag(&"acquired") and not state.get_flag(&"unlocked") and _unlock_count == 0)
+	assert(pickup.is_acquired() and not inventory.has_item(&"test_key") and not door.is_available())
+	assert(events.can_trigger_event(&"unlock"))
+	# A valid alternative request must still be blocked by the coordinator.
+	var retry := coordinator.request_dialogue(&"unlock", REPEAT)
+	assert(not retry and events.get_event_status(&"unlock") == ProgressionController.Status.FAILED)
+	print("[Integration] Conflict contained, no retry or rollback")
+
+
 func _failed(id: StringName, _token: int, reason: String) -> void:
 	print("[Integration] ", id, " failed: ", reason)
+	if id == &"unlock" and conflict_after_use:
+		_check_conflict.call_deferred()
+	if id == &"reveal":
+		assert(not state.get_flag(&"revealed") and not events.is_event_running())
 	if id == &"open":
 		assert(state.is_state(&"opening") and not events.is_event_running())

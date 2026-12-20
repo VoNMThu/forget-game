@@ -34,7 +34,7 @@ func _begin(id: StringName, flag: StringName, destination: StringName) -> int:
 	_id = id
 	_flag = flag
 	_destination = destination
-	_state = controller.progression
+	_state = controller.get_progression_state()
 	if not _live(self) or not _live(controller) or not _live(_state) or not _state.can_apply_effect(flag, destination):
 		_fail("Invalid progression effect or dependency", token)
 		return 0

@@ -71,6 +71,11 @@ func is_initialized() -> bool:
 	return _initialized
 
 
+## Conditions and gameplay effects must address the same registered instance.
+func get_progression_state() -> SceneProgressionState:
+	return _source if _initialized and is_instance_valid(_source) else null
+
+
 func has_event(event_id: StringName) -> bool:
 	return _initialized and _records.has(event_id)
 

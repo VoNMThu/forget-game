@@ -182,6 +182,10 @@ func _failure(id: StringName, token: int, reason: String) -> void:
 
 func _isolation() -> void:
 	_check(_other.initialize() and _other.events[0] == _controller.events[0], "Second controller shares definitions")
+	var original := _other.progression
+	_other.progression = null
+	_check(_other.get_progression_state() == original, "Registered state remains stable after export reassignment")
+	_other.progression = original
 	_check(not _other.has_event_completed(&"once") and _other.get_event_completion_count(&"repeat") == 0, "Independent records")
 	_check(_controller.get_event_status(&"once") == Status.COMPLETED, "First controller retains its completion")
 
