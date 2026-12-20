@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="SceneProgressionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/scene_progression_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/resources/scene_state_transition.gd" id="2_transition"]
+[ext_resource type="Script" path="res://scripts/resources/scene_flag_definition.gd" id="3_flag"]
+
+[sub_resource type="Resource" id="StartToNorth"]
+script = ExtResource("2_transition")
+from_state = &"start"
+to_state = &"north"
+
+[sub_resource type="Resource" id="StartToSouth"]
+script = ExtResource("2_transition")
+from_state = &"start"
+to_state = &"south"
+
+[sub_resource type="Resource" id="NorthToEnd"]
+script = ExtResource("2_transition")
+from_state = &"north"
+to_state = &"end"
+
+[sub_resource type="Resource" id="SouthToEnd"]
+script = ExtResource("2_transition")
+from_state = &"south"
+to_state = &"end"
+
+[sub_resource type="Resource" id="Visited"]
+script = ExtResource("3_flag")
+flag_id = &"visited"
+
+[sub_resource type="Resource" id="Available"]
+script = ExtResource("3_flag")
+flag_id = &"available"
+default_value = true
+
+[resource]
+script = ExtResource("1_data")
+scene_id = &"progression_core_test"
+state_ids = Array[StringName]([&"start", &"north", &"south", &"end"])
+initial_state_id = &"start"
+transitions = Array[ExtResource("2_transition")]([SubResource("StartToNorth"), SubResource("StartToSouth"), SubResource("NorthToEnd"), SubResource("SouthToEnd")])
+flags = Array[ExtResource("3_flag")]([SubResource("Visited"), SubResource("Available")])

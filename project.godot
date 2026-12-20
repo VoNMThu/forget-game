@@ -200,7 +200,6 @@ interact={
 "script": null
 )]
 }
-
 dialogue_advance={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,
@@ -222,7 +221,6 @@ dialogue_advance={
 "script": null
 )]
 }
-
 dialogue_choice_up={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,
@@ -299,7 +297,6 @@ dialogue_choice_down={
 "script": null
 )]
 }
-
 inventory_toggle={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,
@@ -321,7 +318,6 @@ inventory_toggle={
 "script": null
 )]
 }
-
 inventory_previous={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,
@@ -360,7 +356,6 @@ inventory_previous={
 "script": null
 )]
 }
-
 inventory_next={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,
@@ -399,7 +394,6 @@ inventory_next={
 "script": null
 )]
 }
-
 inventory_inspect={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,
@@ -421,7 +415,6 @@ inventory_inspect={
 "script": null
 )]
 }
-
 inventory_use={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,
