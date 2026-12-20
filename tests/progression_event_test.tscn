@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/progression_event_test.gd" id="test"]
+[ext_resource type="PackedScene" path="res://scenes/components/scene_progression_state.tscn" id="state"]
+[ext_resource type="PackedScene" path="res://scenes/components/progression_controller.tscn" id="controller"]
+[ext_resource type="Script" path="res://scripts/resources/progression_event_data.gd" id="definition"]
+[ext_resource type="Resource" path="res://data/progression/test/event_once.tres" id="e0"]
+[ext_resource type="Resource" path="res://data/progression/test/event_repeat.tres" id="e1"]
+[ext_resource type="Resource" path="res://data/progression/test/event_gated.tres" id="e2"]
+
+[node name="ProgressionEventTest" type="Node"]
+script = ExtResource("test")
+
+[node name="Progression" parent="." instance=ExtResource("state")]
+
+[node name="Controller" parent="." node_paths=PackedStringArray("progression") instance=ExtResource("controller")]
+progression = NodePath("../Progression")
+events = Array[ExtResource("definition")]([ExtResource("e0"), ExtResource("e1"), ExtResource("e2")])
+debug_logging = true
+
+[node name="Other" parent="." node_paths=PackedStringArray("progression") instance=ExtResource("controller")]
+progression = NodePath("../Progression")
+events = Array[ExtResource("definition")]([ExtResource("e0"), ExtResource("e1"), ExtResource("e2")])
+debug_logging = true
