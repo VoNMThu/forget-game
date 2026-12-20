@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://scenes/characters/npc.gd" id="1"]
 
+[ext_resource type="PackedScene" path="res://scenes/components/interactable.tscn" id="target"]
+[ext_resource type="Script" path="res://scripts/components/npc_interaction.gd" id="interaction"]
+
 [sub_resource type="CircleShape2D" id="Feet"]
 radius = 10.0
 
@@ -29,6 +32,9 @@ polygon = PackedVector2Array(-6, -4, 6, -4, 0, 7)
 shape = SubResource("Feet")
 
 [node name="InteractionPoint" type="Marker2D" parent="."]
+
+[node name="Talk" parent="InteractionPoint" instance=ExtResource("target")]
+script = ExtResource("interaction")
 
 [node name="PromptPoint" type="Marker2D" parent="."]
 position = Vector2(0, -56)

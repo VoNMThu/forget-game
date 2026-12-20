@@ -31,6 +31,8 @@ Sequential steps launch one job at a time. Parallel steps launch the full batch 
 | DIALOGUE | dialogue (DialogueData). Waits for the reserved controller's matching dialogue_finished. Observe choices on DialogueController.choice_selected. |
 | MOVE_ACTOR | target_id, ordered waypoint_ids then destination_id. Ends at the last marker or fails on stalled progress. |
 | FACE_DIRECTION | target_id, facing (DOWN, LEFT, UP, RIGHT). Immediate. |
+| SIT_ACTOR | target_id identifies an NPCController. seat_id resolves the local desk root containing Chair, SeatPoint and StandPoint. Start at StandPoint. |
+| STAND_ACTOR | target_id identifies a previously anchored NPC. Uses the stored desk and checks the standing path again. |
 | FADE_IN / FADE_OUT | Interpolate current black opacity to 0 or 1 over duration. Zero duration applies immediately. An opening FADE_IN initializes opaque before entry. |
 | SHOW_TEXT | text, immediately displayed with multiline wrapping. A fresh Space hides it and completes the job. |
 | HIDE_TEXT | Immediately clear the screen and waiting state. |
@@ -68,3 +70,9 @@ Open tests/cutscene_test.tscn and press F6. Approach each solid station from bel
 For negative checks use a scratch copy. Duplicate a movement in B's parallel step, remove a referenced binding or set a negative duration. Each should reject before locking. Call start_cutscene twice in the same event and verify only the first starts. Try during unrelated dialogue. Disable either input flag before an automatic run and check its getter afterwards. Remove a required marker during playback and verify a single failure. Run tests/dialogue_test.tscn separately to check normal margins, and check classroom collisions and camera.
 
 No nested groups, branching, persistent state, player cancellation, navigation, audio or production story content. Use short captions that fit the viewport. Automatic startup assumes dependencies exist when deferred startup runs. Dynamically loaded scenes should call the event API once ready.
+
+## NPC actions
+
+SIT_ACTOR and STAND_ACTOR append values 13 and 14. Earlier serialized values are unchanged. Bind IDs to NodePaths relative to the director. Validation projects posture in authored order, so STAND_ACTOR can precede MOVE_ACTOR. The same actor cannot own two posture, facing or movement actions in a parallel batch, even under aliases. Dialogue and movement use separate channels. A batch waits for every job.
+
+Only the NPC's [validated transfers](npc_movement.md) change seating. A free sitting placeholder has no desk anchor. STAND_ACTOR on that placeholder fails at execution. Collision and occupancy are rechecked during playback. Failure closes the cutscene, stops its own jobs and interrupts its presentation. Earlier actions are not rolled back. Use [the NPC test room](../design/npc_interaction.md) to verify these cases.

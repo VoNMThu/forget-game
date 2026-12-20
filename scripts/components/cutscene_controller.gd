@@ -190,7 +190,21 @@ func _launch(job: Job) -> void:
 			for id in action.waypoint_ids:
 				job.movement.route.append(_scene.nodes[id] as Marker2D)
 			job.movement.route.append(_scene.nodes[action.destination_id] as Marker2D)
+			if not job.movement.start(action):
+				_close(job.movement.failure)
+		K.SIT_ACTOR, K.STAND_ACTOR:
+			var npc := target as NPCController
+			if not _available(npc):
+				_close("Seating actor unavailable")
+				return
+			var sit := action.kind == K.SIT_ACTOR
+			var accepted := npc.try_sit(_scene.nodes[action.seat_id] as Node2D) if sit else npc.try_stand()
+			if not accepted:
+				_close("Posture transition failed for %s" % action.target_id)
 		K.FACE_DIRECTION:
+			if target is CharacterBody2D and ScriptedActorMovement.busy(target):
+				_close("Facing actor busy")
+				return
 			target.call(&"set_scripted_facing", DIRECTIONS[action.facing])
 		K.FADE_IN, K.FADE_OUT:
 			job.opacity = _ui.fade.color.a
@@ -220,7 +234,7 @@ func _tick(job: Job, delta: float) -> bool:
 				_close("Dialogue interrupted")
 			return _expected == &""
 		K.MOVE_ACTOR:
-			var done := job.movement.tick(action, delta)
+			var done := job.movement.tick(delta)
 			if not job.movement.failure.is_empty():
 				_close(job.movement.failure)
 			return done

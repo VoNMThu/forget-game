@@ -46,7 +46,8 @@ func _begin(id: StringName, flag: StringName, destination: StringName) -> int:
 	return token
 
 
-func request_dialogue(id: StringName, data: DialogueData, flag: StringName = &"", choice: StringName = &"") -> bool:
+func request_dialogue(id: StringName, data: DialogueData, flag: StringName = &"", choice: StringName = &"",
+		starter: Callable = Callable()) -> bool:
 	var token := _begin(id, flag, &"")
 	if not token:
 		return false
@@ -58,7 +59,10 @@ func request_dialogue(id: StringName, data: DialogueData, flag: StringName = &""
 	_watch(dialogue.dialogue_finished, _dialogue_done.bind(token))
 	_watch(dialogue.dialogue_interrupted, _interrupted.bind(token))
 	_log("Starting dialogue %s" % _expected)
-	if not dialogue.start_dialogue(data):
+	if not starter.is_null() and not starter.is_valid():
+		return _fail("Missing dialogue starter", token)
+	var accepted: bool = dialogue.start_dialogue(data) if starter.is_null() else starter.call(dialogue, data)
+	if not accepted:
 		return _fail("Dialogue rejected", token)
 	return true
 

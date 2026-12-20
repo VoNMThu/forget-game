@@ -5,6 +5,17 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/npc.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/camera/camera_controller.tscn" id="4"]
 
+[ext_resource type="PackedScene" path="res://scenes/props/student_desk.tscn" id="desk"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/dialogue_controller.tscn" id="dialogue_controller"]
+[ext_resource type="PackedScene" path="res://scenes/components/cutscene_controller.tscn" id="cutscene_controller"]
+[ext_resource type="PackedScene" path="res://scenes/components/inventory_component.tscn" id="inventory_component"]
+[ext_resource type="PackedScene" path="res://scenes/components/inventory_controller.tscn" id="inventory_controller"]
+[ext_resource type="PackedScene" path="res://scenes/components/scene_progression_state.tscn" id="scene_progression_state"]
+[ext_resource type="PackedScene" path="res://scenes/components/progression_controller.tscn" id="progression_controller"]
+[ext_resource type="PackedScene" path="res://scenes/components/scene_progression_coordinator.tscn" id="scene_progression_coordinator"]
+[ext_resource type="Script" path="res://tests/npc_integration_checks.gd" id="checks"]
+
 [sub_resource type="ConcavePolygonShape2D" id="Boundary"]
 segments = PackedVector2Array(124, 112, 1156, 112, 1156, 112, 1156, 608, 1156, 608, 124, 608, 124, 608, 124, 112)
 
@@ -22,6 +33,9 @@ shape = SubResource("Boundary")
 
 [node name="WorldObjects" type="Node2D" parent="."]
 y_sort_enabled = true
+
+[node name="TestDesk" parent="WorldObjects" instance=ExtResource("desk")]
+position = Vector2(552, 323)
 
 [node name="StandingNPC" parent="WorldObjects" instance=ExtResource("3")]
 position = Vector2(480, 360)
@@ -48,3 +62,74 @@ horizontal_alignment = 1
 theme_override_colors/font_color = Color(0.619608, 0.72549, 0.807843, 1)
 theme_override_font_sizes/font_size = 18
 text = "1 / 2   Đứng hoặc ngồi (trái / phải)       3   Xoay NPC trái       4   Nhìn về người chơi một lần"
+
+[node name="MovementControls" type="Label" parent="."]
+offset_left = 80.0
+offset_top = 632.0
+offset_right = 1200.0
+offset_bottom = 708.0
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.619608, 0.72549, 0.807843, 1)
+theme_override_font_sizes/font_size = 17
+text = "5  Đi trái     6  Vòng bàn     7  Đi thẳng vào ghế     8  Hai NPC     9  Ngồi ghế     0  Đứng lên\nC  Dừng NPC trái     X  Xóa điểm đến     N  Đi tới NPC phải     B  Tường     R  Đặt lại"
+
+[node name="Points" type="Node2D" parent="."]
+
+[node name="West" type="Marker2D" parent="Points"]
+position = Vector2(220, 360)
+
+[node name="North" type="Marker2D" parent="Points"]
+position = Vector2(480, 224)
+
+[node name="East" type="Marker2D" parent="Points"]
+position = Vector2(700, 224)
+
+[node name="South" type="Marker2D" parent="Points"]
+position = Vector2(700, 360)
+
+[node name="Far" type="Marker2D" parent="Points"]
+position = Vector2(1040, 360)
+
+[node name="Occupied" type="Marker2D" parent="Points"]
+position = Vector2(800, 360)
+
+[node name="BeyondWall" type="Marker2D" parent="Points"]
+position = Vector2(60, 360)
+
+[node name="Dialogue" parent="." node_paths=PackedStringArray("player", "detector") instance=ExtResource("dialogue_controller")]
+player = NodePath("../WorldObjects/Player")
+detector = NodePath("../WorldObjects/Player/InteractionDetector")
+
+[node name="Director" parent="." node_paths=PackedStringArray("dialogue", "camera") instance=ExtResource("cutscene_controller")]
+dialogue = NodePath("../Dialogue")
+camera = NodePath("../CameraController")
+
+[node name="Inventory" parent="." instance=ExtResource("inventory_component")]
+
+[node name="Bag" parent="." node_paths=PackedStringArray("inventory", "dialogue", "cutscene") instance=ExtResource("inventory_controller")]
+inventory = NodePath("../Inventory")
+dialogue = NodePath("../Dialogue")
+cutscene = NodePath("../Director")
+
+[node name="State" parent="." instance=ExtResource("scene_progression_state")]
+
+[node name="Events" parent="." node_paths=PackedStringArray("progression") instance=ExtResource("progression_controller")]
+progression = NodePath("../State")
+debug_logging = true
+
+[node name="Coordinator" parent="." node_paths=PackedStringArray("controller", "dialogue", "cutscene") instance=ExtResource("scene_progression_coordinator")]
+controller = NodePath("../Events")
+dialogue = NodePath("../Dialogue")
+cutscene = NodePath("../Director")
+
+[node name="Checks" type="Node" parent="."]
+script = ExtResource("checks")
+
+[node name="InteractionControls" type="Label" parent="."]
+offset_left = 40.0
+offset_top = 76.0
+offset_right = 1240.0
+offset_bottom = 108.0
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.619608, 0.72549, 0.807843, 1)
+text = "E  Trò chuyện     Space  Tiếp     Tab  Túi     T  Ngồi     Y  Đứng và đi     P  Song song     I  Ngắt hội thoại"

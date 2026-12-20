@@ -47,3 +47,9 @@ Edit characters_per_second (default 35) on the controller. In dialogue_ui.tscn e
 Open tests/dialogue_test.tscn in Godot and press F6. Walk left to pink or right to pale blue and press E. Check Vietnamese accents, placeholder portraits, narration, timing and stable wrapping. Hold Space, try moving, E and Escape. Verify each separate Space press performs only one step. Try both navigation key pairs, endpoints and mouse clicks. Confirm each result once in Output (take_paper or ignore_paper). Repeat both interactions and verify movement and prompt recovery.
 
 For isolated checks temporarily add calls at the end of the test script's _ready in a scratch copy. Check start_dialogue(DialogueData.new()) returns false with controls unchanged. Disable either component with its setter, start conversation directly, then try starting paper immediately (expect false). Finish and check both getters against their initial values. Repeat with a duplicate choice ID, a single choice, a long list and a supplied portrait. Remove the UI during playback to check lock recovery. Run the original main scene separately to check existing controls and camera.
+
+## Per-run cleanup
+
+`start_dialogue(data, director = null, on_closed = Callable())` accepts an optional zero-argument cleanup for that run. The controller detaches it before invoking it once during normal or interrupted cleanup, before terminal notifications. Rejection before acceptance leaves cleanup to the caller. This callback conveys no success result. Use dialogue_finished and dialogue_interrupted for outcomes.
+
+[Ordinary NPC dialogue](../design/npc_interaction.md) uses this callback for temporary facing. The coordinator's optional fifth `request_dialogue` argument is a synchronous starter taking the shared presenter and the selected DialogueData and returning start acceptance. Its token and listeners are registered first. The default path is unchanged.

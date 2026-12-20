@@ -29,6 +29,7 @@ var _interaction_before: bool
 var _closing := false
 var _director: Node
 var _resume_inventory: Callable
+var _on_closed: Callable
 var _inventory_close: Callable
 var _pending_dialogue: Node
 var _last_modal_end := -1
@@ -147,8 +148,8 @@ func _can_start_dialogue(data: DialogueData, director: Node) -> bool:
 	return true
 
 
-func start_dialogue(data: DialogueData, director: Node = null) -> bool:
-	return _start(data, director, Callable())
+func start_dialogue(data: DialogueData, director: Node = null, on_closed: Callable = Callable()) -> bool:
+	return _start(data, director, Callable(), on_closed)
 
 
 func start_inventory_feedback(data: DialogueData, owner_close: Callable, resume: Callable) -> bool:
@@ -157,12 +158,13 @@ func start_inventory_feedback(data: DialogueData, owner_close: Callable, resume:
 	return _start(data, null, resume)
 
 
-func _start(data: DialogueData, director: Node, resume: Callable) -> bool:
+func _start(data: DialogueData, director: Node, resume: Callable, on_closed: Callable = Callable()) -> bool:
 	if not _can_start_dialogue(data, director):
 		return false
 	_movement_before = prior_movement_enabled()
 	_interaction_before = prior_interaction_enabled()
 	_data = data
+	_on_closed = on_closed
 	_state = State.TYPING
 	for dependency in [player, detector, _ui]:
 		dependency.tree_exiting.connect(_abort)
@@ -263,6 +265,8 @@ func _abort(completed: bool = false) -> void:
 		return
 	_closing = true
 	var aborted_id := _data.dialogue_id
+	var cleanup := _on_closed
+	_on_closed = Callable()
 	_state = State.IDLE
 	for dependency in [player, detector, _ui]:
 		if is_instance_valid(dependency) and dependency.tree_exiting.is_connected(_abort):
@@ -285,6 +289,9 @@ func _abort(completed: bool = false) -> void:
 			player.set_movement_enabled(_movement_before)
 		if is_instance_valid(detector):
 			detector.set_interaction_enabled(_interaction_before)
+	# Execution-local cleanup runs once while new starts are still excluded.
+	if cleanup.is_valid():
+		cleanup.call()
 	if not completed:
 		dialogue_interrupted.emit(aborted_id)
 	_closing = false

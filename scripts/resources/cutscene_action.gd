@@ -14,7 +14,9 @@ enum Kind {
 	HIDE_NODE,
 	CAMERA_FOCUS,
 	CAMERA_FIXED,
-	CAMERA_FOLLOW
+	CAMERA_FOLLOW,
+	SIT_ACTOR,
+	STAND_ACTOR
 }
 
 enum Facing { DOWN, LEFT, UP, RIGHT }
@@ -25,6 +27,8 @@ enum Facing { DOWN, LEFT, UP, RIGHT }
 @export var dialogue: DialogueData
 @export_multiline var text: String
 @export var facing: Facing = Facing.DOWN
+
+@export var seat_id: StringName
 
 @export_group("Movement")
 @export var destination_id: StringName
