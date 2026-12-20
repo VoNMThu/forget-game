@@ -57,6 +57,10 @@ func _begin(presenter: DialogueController, message: DialogueData) -> bool:
 		return false
 	if not is_instance_valid(presenter.detector) or not presenter.detector.is_interaction_enabled() or presenter.detector.get_current_target() != self:
 		return false
+	# event_started listeners can move a target or change its line of sight.
+	# Re-query the whole candidate set, preserving normal nearest-target rules.
+	if event_id != &"" and presenter.detector.query_target(_include_all) != self:
+		return false
 	_session += 1
 	var ticket := _session
 	_active = true
@@ -73,6 +77,10 @@ func _begin(presenter: DialogueController, message: DialogueData) -> bool:
 			return true
 	_restore(ticket)
 	return false
+
+
+func _include_all(_target: Node) -> bool:
+	return true
 
 
 func _restore(ticket: int) -> void:

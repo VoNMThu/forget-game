@@ -20,6 +20,9 @@ The diagram shows responsibility flow. The coordinator calls the controller, the
 
 | Component | Owns and controls | Main interface and collaborators | Boundary |
 |---|---|---|---|
+| [NPCController](npc_system.md) | Posture, anchored alignment, feet and facing revision | `try_sit`, `try_stand`, `move_along`, `face_towards`, `posture_changed`, `facing_changed` | No Player input or story routing |
+| ScriptedActorMovement | One route, velocity, progress and terminal outcome per actor | `start`, `tick`, `stop`, `busy` and `finished` with NPC or cutscene driver | No autonomous navigation |
+| NPCInteraction | Temporary direction snapshot and per-run cleanup | Interactable, DialogueController and optional SceneProgressionCoordinator | No movement or input ownership |
 | Player | Character velocity, movement permission and facing | `set_movement_enabled`, `is_movement_enabled`, `set_scripted_facing`, `ignore_held_horizontal_input` used by modal owners and scripted movement | Does not select events or camera policy |
 | [CameraController](camera_system.md) | Fixed framing by default, explicit follow target and room limits | `focus_on`, `set_follow_target`, `set_room_bounds`, `get_camera_mode`, `get_follow_target` called by scene or cutscene | No automatic player tracking |
 | [InteractionDetector](interaction_system.md) | World E, pending requests, reach, occlusion, target and prompt | `try_interact`, `get_current_target`, `query_target`, `set_interaction_enabled`, `is_interaction_enabled`, `target_changed` with player and targets | Does not choose item compatibility |

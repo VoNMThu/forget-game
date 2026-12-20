@@ -67,7 +67,7 @@ Signals are `state_changed(previous_state, current_state)` and `flag_changed(fla
 
 | Coordinator call | Success boundary |
 |---|---|
-| `request_dialogue(id, data, flag, choice)` | Optional flag and choice default empty. Matching dialogue_finished with required choice. A rejected start, interruption or wrong choice fails. |
+| `request_dialogue(id, data, flag, choice, starter)` | Optional flag and choice default empty. The optional starter defaults to ordinary playback. NPCInteraction uses it to revalidate the target after reservation and attach per-run cleanup. Matching dialogue_finished with required choice. A rejected start, interruption or wrong choice fails. |
 | `request_cutscene(id, data, destination)` | Matching cutscene_finished after cleanup. Rejection or cutscene_failed does not advance state. |
 | `reserve_pickup(source, expected_source, item_id, id, flag)` | Returns a bound receipt to ItemPickup. Successful grant and source retirement count even if optional feedback cannot start. Direct grants outside this route do not set history. |
 | `reserve_use(target, item, target_id, item_id, id, flag, destination)` | Optional destination defaults empty. After successful target commit, configured consumption, bag closure and synchronous item_used handlers. Wrong item or target never authorizes the effect. |
@@ -96,6 +96,8 @@ Require PASS and failed=0 for the first three. For gameplay require the A–D co
 - **Conflict After Use** forces another state writer during the real item_used signal. Expect a deliberate coordinator inconsistency error, FAILED unlock, closing without a closing movie, consumed key, acquired true and unlocked false. Require the conflict containment message. Restart afterward.
 - **Reload On Completion** reloads this scene after successful D. Verify opening repeats with empty inventory, fresh source, available door, default flags and zero prior completions. Play twice.
 - With switches off, rapidly alternate E, Space and Tab near B and D. Hold Tab through opening preparation and closing cleanup. Verify no bag flash, carry-over press, duplicate action or stuck input. Release and press again. Try Space away from D in both panels. Failure preserves selection and item, success closes the bag. Stop during playback and during dialogue. Check for unexpected errors.
+
+See the [seated NPC sequence](npc_system.md) for a real greeting event followed by a deferred cutscene event, including blocked standing and failed completion.
 
 ### Gameplay regression F6
 

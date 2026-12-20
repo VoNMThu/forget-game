@@ -1,5 +1,7 @@
 extends Node2D
 
+@export var seated_sequence := false
+
 const Pose = NPCController.Posture
 const Face = NPCController.FacingDirection
 
@@ -61,7 +63,13 @@ func _ready() -> void:
 	assert(right.global_position == _right_start)
 	$WorldObjects/TestDesk/Interactable.set_interaction_enabled(false)
 	$Director.cutscene_started.connect(_allow_scripted_changes)
+	$Checks.travel_started.connect(_allow_scripted_changes.bind(&"test"))
 	_check_requests()
+	if seated_sequence:
+		_check_stationary = false
+		left.set_facing_direction(Face.UP)
+		_seat_command = KEY_9
+		$Checks.enable_sequence()
 	print("[NPCCoreTest] Startup checks finished. Verify collisions and depth manually.")
 
 
@@ -99,6 +107,8 @@ func _physics_process(_delta: float) -> void:
 		var sit := _seat_command == KEY_9
 		_seat_command = 0
 		var accepted := left.try_sit($WorldObjects/TestDesk) if sit else left.try_stand()
+		if seated_sequence and sit and not accepted:
+			push_error("Seated test setup failed. Check StandPoint and SeatPoint occupancy.")
 		if accepted:
 			assert(left.is_sitting() == sit and left.velocity == Vector2.ZERO)
 			assert(left.global_position == ($WorldObjects/TestDesk/SeatPoint.global_position if sit else _left_start))
@@ -113,7 +123,7 @@ func _physics_process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
-	if event.keycode != KEY_R and ($Dialogue.blocks_inventory() or $Director.is_cutscene_active()):
+	if event.keycode != KEY_R and (not is_instance_valid(right) or $Dialogue.blocks_inventory() or $Director.is_cutscene_active()):
 		return
 	match event.keycode:
 		KEY_1:
@@ -173,9 +183,11 @@ func _check_requests() -> void:
 	var first := left.move_along([$Points/West])
 	var second := left.move_along([$Points/North])
 	assert(first.outcome == Motion.RUNNING and second.outcome == Motion.REJECTED)
-	first.finished.connect(_ended.bind(left, $Points/West, [0]))
+	var terminal_count := [0]
+	first.finished.connect(_ended.bind(left, $Points/West, terminal_count))
 	first.stop()
 	first.stop()
+	assert(terminal_count[0] == 1)
 	assert(first.outcome == Motion.CANCELLED and not ScriptedActorMovement.busy(left))
 
 
